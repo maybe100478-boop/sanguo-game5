@@ -5,6 +5,7 @@ import { OFFICERS } from "../data/officers";
 import { FONT, SCREEN, TOP_BAR } from "../data/screen";
 import { closePopup, el } from "../ui/popup";
 import { faceEl } from "../ui/portrait";
+import { enterFullscreen } from "../fullscreen";
 import { startGame } from "../store";
 import { makeCities, paintCities, type CityView } from "./cityLayer";
 import { drawMap } from "./mapArt";
@@ -53,7 +54,7 @@ export class SelectScene extends Phaser.Scene {
     info.append(h, el("p", "", L.desc), el("p", "muted", `도시 ${L.cities.map(c => CITIES[c].name).join(", ")} · 장수 ${people.join(", ")}`));
     const go = el("button", "btn gold", "이 군주로 거병");
     go.type = "button";
-    go.addEventListener("click", () => { startGame(lord); this.scene.start("map"); });
+    go.addEventListener("click", () => { void enterFullscreen(); startGame(lord); this.scene.start("map"); });
     const side = el("div", "col");
     side.style.justifyContent = "center";
     side.append(go);

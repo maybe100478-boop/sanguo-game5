@@ -4,6 +4,7 @@ import { LORDS } from "../data/lords";
 import { OFFICERS } from "../data/officers";
 import { FONT, FONT_PLAIN, SCREEN, TOP_BAR } from "../data/screen";
 import { dateOf, endMonth, lordTotals, officersIn } from "../rules/state";
+import { canFullscreen, toggleFullscreen } from "../fullscreen";
 import { getState, setState } from "../store";
 import { showOfficerList } from "../ui/officers";
 import { showPersonnel } from "../ui/personnel";
@@ -38,6 +39,7 @@ export class MapScene extends Phaser.Scene {
     this.dateText = this.add.text(220, TOP_BAR / 2, "", { fontFamily: FONT, fontSize: "26px", color: "#f1e4c8" }).setOrigin(0, 0.5);
     this.top = this.add.text(420, TOP_BAR / 2, "", { fontFamily: FONT_PLAIN, fontSize: "20px", color: "#c9b994" }).setOrigin(0, 0.5);
     makeButton(this, width - 110, TOP_BAR / 2, 190, 42, "다음 달 ▶", () => this.nextMonth(), 24);
+    if (canFullscreen()) makeButton(this, width - 240, TOP_BAR / 2, 52, 42, "⛶", () => void toggleFullscreen(), 26);
 
     drawMap(this);
     this.views = makeCities(this, c => this.select(c));
