@@ -20,6 +20,10 @@ export type CityState = {
   wall: number;
   troops: number;
   training: number;
+  /** 계략에 들켜 경계 중인 남은 달 수 (그동안 계략이 잘 안 통한다) */
+  alert: number;
+  /** 헛소문으로 혼란에 빠진 남은 달 수 (전쟁 단계에서 출진 못 하게 쓴다) */
+  confused: number;
 };
 
 export type OfficerState = {
@@ -31,6 +35,8 @@ export type OfficerState = {
   found: boolean;
   /** 이번 달에 이미 명령을 수행했나 (장수는 한 달에 한 번) */
   acted: boolean;
+  /** 내통 약속: 전쟁 때 이 군주 편으로 돌아선다 (없으면 null) */
+  secretTo: LordId | null;
 };
 
 export type GameState = {
@@ -52,13 +58,13 @@ export function pickGovernor(officers: Record<string, OfficerState>, city: CityI
 export function newGame(player: LordId, now: number): GameState {
   const officers: Record<string, OfficerState> = Object.fromEntries(OFFICER_IDS.map(id => {
     const o = OFFICERS[id];
-    return [id, { lord: o.lord, city: o.city, loyalty: o.lord ? (o.bond === o.lord || LORDS[o.lord].officer === id ? 100 : 55 + o.duty * 7) : 0, found: !!o.lord, acted: false }];
+    return [id, { lord: o.lord, city: o.city, loyalty: o.lord ? (o.bond === o.lord || LORDS[o.lord].officer === id ? 100 : 55 + o.duty * 7) : 0, found: !!o.lord, acted: false, secretTo: null }];
   }));
   const owner = (c: CityId) => LORD_IDS.find(l => LORDS[l].cities.includes(c)) ?? null;
   const cities = Object.fromEntries(CITY_IDS.map(c => {
     const st = CITIES[c].start;
     const lord = owner(c);
-    return [c, { ...st, owner: lord, governor: lord ? pickGovernor(officers, c, lord) : null, training: lord ? 40 : 20 }];
+    return [c, { ...st, owner: lord, governor: lord ? pickGovernor(officers, c, lord) : null, training: lord ? 40 : 20, alert: 0, confused: 0 }];
   })) as Record<CityId, CityState>;
   return { createdAt: now, turn: 0, player, cities, officers };
 }
@@ -74,6 +80,8 @@ export function dateOf(turn: number): { year: number; month: number; season: str
 
 /** 한 도시의 한 달: 금(상업), 가을이면 식량(농업), 병사가 먹는 식량 */
 export function cityMonth(c: CityState, month: number): CityState {
+  // 경계·혼란은 한 달씩 풀린다
+  if (c.alert || c.confused) c = { ...c, alert: Math.max(0, c.alert - 1), confused: Math.max(0, c.confused - 1) };
   if (!c.owner) return c;
   let { gold, food, troops } = c;
   gold += Math.round(c.trade * ECON.goldPerTrade);

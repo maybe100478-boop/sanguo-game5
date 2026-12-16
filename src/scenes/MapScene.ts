@@ -7,6 +7,7 @@ import { dateOf, endMonth, lordTotals, officersIn } from "../rules/state";
 import { getState, setState } from "../store";
 import { showOfficerList } from "../ui/officers";
 import { showPersonnel } from "../ui/personnel";
+import { showPlots } from "../ui/plots";
 import { closePopup, el } from "../ui/popup";
 import { faceEl, toast } from "../ui/portrait";
 import { makeButton } from "./button";
@@ -82,7 +83,8 @@ export class MapScene extends Phaser.Scene {
     const h = el("h3");
     if (c.owner) { const f = el("span", "flag"); f.style.setProperty("--lord", hex(LORDS[c.owner].color)); h.append(f); }
     h.append(CITIES[id].name);
-    info.append(h, el("p", "muted", `${ownerName}${gov ? ` · 태수 ${OFFICERS[gov].name}` : ""}`));
+    const tags = [c.alert ? `경계 ${c.alert}달` : "", c.confused ? `혼란 ${c.confused}달` : ""].filter(Boolean).join(" · ");
+    info.append(h, el("p", "muted", `${ownerName}${gov ? ` · 태수 ${OFFICERS[gov].name}` : ""}${tags ? ` · ${tags}` : ""}`));
     const here = officersIn(s, id);
     const list = el("button", "btn", `장수 ${here.length}명`);
     list.type = "button";
@@ -103,6 +105,7 @@ export class MapScene extends Phaser.Scene {
       b.addEventListener("click", () => {
         const after = () => { this.refresh(); this.select(id); };
         if (name === "인사") showPersonnel(id, after);
+        else if (name === "계략") showPlots(id, after);
         else toast(`「${name}」 명령은 다음 단계에서 만든다`);
       });
       cmds.append(b);

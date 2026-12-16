@@ -5,6 +5,7 @@ import { LORDS } from "../data/lords";
 import { OFFICER_IDS, OFFICERS } from "../data/officers";
 import { PERSONNEL as P } from "../data/personnel";
 import type { Random } from "./random";
+import { eulreul, iga } from "./josa";
 import type { GameState, OfficerState } from "./state";
 
 export type Outcome = { state: GameState; ok: boolean; text: string; who?: string };
@@ -38,13 +39,13 @@ export function search(s: GameState, city: CityId, searcher: string, rand: Rando
   const hidden = hiddenIn(s, city);
   if (hidden.length && rand() < searchChance(searcher)) {
     const id = hidden[Math.floor(rand() * hidden.length)];
-    return { state: setOfficer(done, id, { found: true }), ok: true, who: id, text: `${name}이(가) ${CITIES[s.officers[id].city].name}에 숨어 지내던 ${OFFICERS[id].name}을(를) 찾아냈다!` };
+    return { state: setOfficer(done, id, { found: true }), ok: true, who: id, text: `${iga(name)} ${CITIES[s.officers[id].city].name}에 숨어 지내던 ${eulreul(OFFICERS[id].name)} 찾아냈다!` };
   }
   if (rand() < P.search.goldChance) {
     const gold = Math.round(P.search.goldMin + rand() * (P.search.goldMax - P.search.goldMin));
-    return { state: addGold(done, city, gold), ok: true, text: `인재는 없었지만, ${name}이(가) 금 ${gold}을 구해 왔다.` };
+    return { state: addGold(done, city, gold), ok: true, text: `인재는 없었지만, ${iga(name)} 금 ${gold}을 구해 왔다.` };
   }
-  return { state: done, ok: false, text: `${name}이(가) 두루 찾아보았지만 아무도 만나지 못했다.` };
+  return { state: done, ok: false, text: `${iga(name)} 두루 찾아보았지만 아무도 만나지 못했다.` };
 }
 
 /* ---------- 등용 ---------- */
@@ -60,7 +61,7 @@ export function recruit(s: GameState, city: CityId, recruiter: string, target: s
   const t = OFFICERS[target];
   if (rand() < recruitChance(s, recruiter, target)) {
     const loyalty = t.bond === s.player ? 100 : P.recruit.joinLoyalty + t.duty * 5;
-    return { state: setOfficer(done, target, { lord: s.player, city, loyalty, found: true, acted: true }), ok: true, who: target, text: `${t.name}이(가) ${LORDS[s.player].name}의 뜻에 따르기로 했다!` };
+    return { state: setOfficer(done, target, { lord: s.player, city, loyalty, found: true, acted: true }), ok: true, who: target, text: `${iga(t.name)} ${LORDS[s.player].name}의 뜻에 따르기로 했다!` };
   }
   return { state: done, ok: false, who: target, text: `${t.name}: "아직은 때가 아니오." 등용에 실패했다.` };
 }
@@ -90,7 +91,7 @@ export function poach(s: GameState, city: CityId, recruiter: string, target: str
   const t = OFFICERS[target], st = s.officers[target];
   const from = LORDS[st.lord!].name;
   if (rand() < poachChance(s, recruiter, target)) {
-    return { state: setOfficer(done, target, { lord: s.player, city, loyalty: P.poach.joinLoyalty, acted: true }), ok: true, who: target, text: `${t.name}이(가) ${from}을(를) 떠나 우리 편으로 넘어왔다!` };
+    return { state: setOfficer(done, target, { lord: s.player, city, loyalty: P.poach.joinLoyalty, acted: true }), ok: true, who: target, text: `${iga(t.name)} ${eulreul(from)} 떠나 우리 편으로 넘어왔다!` };
   }
   // 실패하면 들켜서 오히려 충성이 오른다
   return { state: setOfficer(done, target, { loyalty: Math.min(100, st.loyalty + P.poach.failLoyalty) }), ok: false, who: target, text: `${t.name}: "${from} 공을 배신할 수는 없소." 선물만 날렸다.` };

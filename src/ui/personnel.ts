@@ -12,15 +12,15 @@ import { getState, setState } from "../store";
 import { el, openPopup } from "./popup";
 import { faceEl } from "./portrait";
 
-const rand = makeRandom(newSeed());
+export const rand = makeRandom(newSeed());
 /** 확률을 말로 */
-const chanceWord = (p: number) => (p >= 0.6 ? "높음" : p >= 0.3 ? "보통" : p >= 0.1 ? "낮음" : "거의 없음");
-const loyaltyWord = (n: number) => (n >= 85 ? "높음" : n >= 65 ? "보통" : "낮음");
+export const chanceWord = (p: number) => (p >= 0.6 ? "높음" : p >= 0.3 ? "보통" : p >= 0.1 ? "낮음" : "거의 없음");
+export const loyaltyWord = (n: number) => (n >= 85 ? "높음" : n >= 65 ? "보통" : "낮음");
 
 type Col = { head: string; value: (id: string) => string };
 
 /** 장수 고르기 표 */
-function pickOfficer(title: string, note: string, ids: string[], cols: Col[], onPick: (id: string) => void, back: () => void) {
+export function pickOfficer(title: string, note: string, ids: string[], cols: Col[], onPick: (id: string) => void, back: () => void) {
   const box = el("div", "card");
   box.append(el("h2", "", title), el("p", "muted", note));
   if (!ids.length) box.append(el("p", "", "고를 수 있는 장수가 없다."));
@@ -46,7 +46,7 @@ function pickOfficer(title: string, note: string, ids: string[], cols: Col[], on
 }
 
 /** 결과 창 */
-function showResult(r: Outcome, onChange: () => void, back: () => void) {
+export function showResult(r: Outcome, onChange: () => void, back: () => void) {
   setState(r.state);
   onChange();
   const box = el("div", "card result");

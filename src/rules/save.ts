@@ -5,7 +5,7 @@ import { OFFICER_IDS } from "../data/officers";
 import type { GameState } from "./state";
 
 export const SAVE_KEY = "nanse5-save";
-export const SAVE_VERSION = 2; // 2: 장수 행동(acted)
+export const SAVE_VERSION = 3; // 2: 장수 행동(acted) · 3: 계략(경계·혼란·내통)
 
 export type Storage = { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void };
 
@@ -13,7 +13,7 @@ export function isGameState(v: unknown): v is GameState {
   if (!v || typeof v !== "object") return false;
   const s = v as Partial<GameState>;
   return typeof s.turn === "number" && LORD_IDS.includes(s.player as never) &&
-    !!s.cities && CITY_IDS.every(c => !!s.cities![c] && typeof s.cities![c].gold === "number") &&
+    !!s.cities && CITY_IDS.every(c => !!s.cities![c] && typeof s.cities![c].gold === "number" && typeof s.cities![c].alert === "number") &&
     !!s.officers && OFFICER_IDS.every(id => !!s.officers![id] && typeof s.officers![id].loyalty === "number" && typeof s.officers![id].acted === "boolean");
 }
 
