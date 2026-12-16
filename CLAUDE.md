@@ -7,9 +7,11 @@
 - PowerShell에서는 `npm` 대신 `npm.cmd`를 쓴다.
 - 보고는 쉬운 한국어로 짧게. 사용자는 핸드폰 음성으로 지시할 때가 많으니, 모호한 지시는 짧게 되묻는다.
 
-## 작업이 끝날 때마다
-1. `npm.cmd test`와 `npm.cmd run build`가 통과하는지 확인한다.
+## 작업이 끝날 때마다 GitHub에 자동으로 올린다 (사용자 지시, 2026-12-17)
+1. `npm.cmd test`와 `npm.cmd run build`가 통과하는지 확인한다. 실패하면 올리지 않고 사용자에게 알린다.
 2. 진행기록을 남기고 커밋한다.
-3. GitHub 저장소는 아직 없다. 사용자가 만들어 주면 `git push origin main`으로 올리고 이 줄을 고친다.
+3. `git push origin main`으로 올린다. 올리면 GitHub Actions가 GitHub Pages에 자동 배포한다.
+4. 보고에 커밋 번호와 "GitHub에 올림"을 적는다.
+- 저장소: maybe100478-boop/sanguo-game5 · 게임 주소: https://maybe100478-boop.github.io/sanguo-game5/ (핸드폰은 가로로)
 
 - 비밀 정보(키, 토큰, 비밀번호, `.env`)는 절대 커밋하지 않는다. 강제 푸시는 하지 않는다.
