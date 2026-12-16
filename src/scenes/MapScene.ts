@@ -6,6 +6,7 @@ import { FONT, FONT_PLAIN, SCREEN, TOP_BAR } from "../data/screen";
 import { dateOf, endMonth, lordTotals, officersIn } from "../rules/state";
 import { getState, setState } from "../store";
 import { showOfficerList } from "../ui/officers";
+import { showPersonnel } from "../ui/personnel";
 import { closePopup, el } from "../ui/popup";
 import { faceEl, toast } from "../ui/portrait";
 import { makeButton } from "./button";
@@ -99,7 +100,11 @@ export class MapScene extends Phaser.Scene {
       const b = el("button", "btn", name);
       b.type = "button";
       b.disabled = !mine;
-      b.addEventListener("click", () => toast(`「${name}」 명령은 다음 단계에서 만든다`));
+      b.addEventListener("click", () => {
+        const after = () => { this.refresh(); this.select(id); };
+        if (name === "인사") showPersonnel(id, after);
+        else toast(`「${name}」 명령은 다음 단계에서 만든다`);
+      });
       cmds.append(b);
     }
     sheet.append(info, grid, cmds);

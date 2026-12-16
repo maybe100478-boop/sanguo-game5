@@ -12,13 +12,13 @@ export function showOfficerList(s: GameState, title: string, ids: string[], back
   box.append(el("h2", "", `${title} · ${ids.length}명`));
   const table = el("table", "table");
   const head = el("tr");
-  for (const h of ["장수", "통솔", "무력", "지력", "정치", "매력", "충성"]) head.append(el("th", "", h));
+  for (const h of ["장수", "행동", "통솔", "무력", "지력", "정치", "매력", "충성"]) head.append(el("th", "", h));
   table.append(head);
   for (const id of ids) {
     const o = OFFICERS[id], st = s.officers[id];
     const tr = el("tr", "click");
     const isLord = st.lord && LORDS[st.lord].officer === id;
-    for (const v of [o.name, o.lead, o.war, o.int, o.pol, o.cha, isLord ? "군주" : st.lord ? st.loyalty : "재야"]) tr.append(el("td", "", String(v)));
+    for (const v of [o.name, st.acted ? "완료" : "○", o.lead, o.war, o.int, o.pol, o.cha, isLord ? "군주" : st.lord ? st.loyalty : "재야"]) tr.append(el("td", "", String(v)));
     tr.addEventListener("click", () => showOfficerCard(s, id, () => showOfficerList(s, title, ids, back)));
     table.append(tr);
   }

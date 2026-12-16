@@ -77,6 +77,8 @@ const ROWS: Row[] = [
   ["zhoutai", "주태", 78, 90, 46, 40, 60, 5, null, "jianye", "sunjian"],
   ["machao", "마초", 88, 97, 42, 30, 72, 3, null, "changan"],
   ["menghuo", "맹획", 76, 86, 40, 36, 60, 3, null, "changsha"],
+  ["mizhu", "미축", 30, 34, 52, 86, 82, 5, null, "xiapi", "liubei"],
+  ["sunqian", "손건", 40, 38, 76, 82, 84, 5, null, "xiapi", "liubei"],
   ["liaohua", "요화", 70, 76, 58, 50, 56, 5, null, "wan", "liubei"]
 ];
 

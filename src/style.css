@@ -72,3 +72,17 @@ html, body { margin: 0; height: 100%; background: #0e0b08; color: #f1e4c8; overf
   position: fixed; left: 50%; top: calc((100dvh - var(--gh)) / 2 + var(--u) * 6); transform: translateX(-50%);
   padding: 0.5em 1.2em; font-size: calc(var(--u) * 1.5); background: #1b1712ee; border: 0.1em solid #b08a4a; border-radius: 0.4em;
 }
+
+/* ---------- 명령 창 ---------- */
+.menu { display: grid; grid-template-columns: repeat(2, minmax(14em, 1fr)); gap: 0.6em; }
+.menu-item { font: inherit; color: inherit; text-align: left; display: flex; flex-direction: column; gap: 0.2em; padding: 0.7em 0.9em; background: #33281c; border: 0.12em solid #8a6a3a; border-radius: 0.5em; cursor: pointer; }
+.menu-item b { font-size: 1.2em; color: #f3d98f; }
+.menu-item small { color: #c9b994; }
+.menu-item:hover:not(:disabled) { background: #43341f; }
+.menu-item:disabled { opacity: 0.45; cursor: default; }
+.table .who { display: inline-flex; align-items: center; gap: 0.5em; }
+.table .who .face { width: 2.2em; height: 2.2em; }
+.result { align-items: center; text-align: center; min-width: 24em; }
+.result .face { width: calc(var(--u) * 12); height: calc(var(--u) * 12); }
+.result.ok h2 { color: #ffd75a; }
+.result.fail h2 { color: #c9b994; }

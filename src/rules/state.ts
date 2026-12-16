@@ -29,6 +29,8 @@ export type OfficerState = {
   loyalty: number;
   /** 재야 장수를 찾았나 (군주를 섬기는 장수는 늘 true) */
   found: boolean;
+  /** 이번 달에 이미 명령을 수행했나 (장수는 한 달에 한 번) */
+  acted: boolean;
 };
 
 export type GameState = {
@@ -50,7 +52,7 @@ export function pickGovernor(officers: Record<string, OfficerState>, city: CityI
 export function newGame(player: LordId, now: number): GameState {
   const officers: Record<string, OfficerState> = Object.fromEntries(OFFICER_IDS.map(id => {
     const o = OFFICERS[id];
-    return [id, { lord: o.lord, city: o.city, loyalty: o.lord ? (o.bond === o.lord || LORDS[o.lord].officer === id ? 100 : 80 + o.duty * 3) : 0, found: !!o.lord }];
+    return [id, { lord: o.lord, city: o.city, loyalty: o.lord ? (o.bond === o.lord || LORDS[o.lord].officer === id ? 100 : 55 + o.duty * 7) : 0, found: !!o.lord, acted: false }];
   }));
   const owner = (c: CityId) => LORD_IDS.find(l => LORDS[l].cities.includes(c)) ?? null;
   const cities = Object.fromEntries(CITY_IDS.map(c => {
@@ -85,7 +87,9 @@ export function cityMonth(c: CityState, month: number): CityState {
 export function endMonth(s: GameState): GameState {
   const month = dateOf(s.turn + 1).month;
   const cities = Object.fromEntries(CITY_IDS.map(id => [id, cityMonth(s.cities[id], month)])) as Record<CityId, CityState>;
-  return { ...s, turn: s.turn + 1, cities };
+  // 새 달: 모든 장수가 다시 움직일 수 있다
+  const officers = Object.fromEntries(Object.entries(s.officers).map(([id, o]) => [id, o.acted ? { ...o, acted: false } : o]));
+  return { ...s, turn: s.turn + 1, cities, officers };
 }
 
 /* ---------- 조회 ---------- */
