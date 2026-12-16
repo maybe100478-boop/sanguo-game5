@@ -37,6 +37,8 @@ export type OfficerState = {
   acted: boolean;
   /** 내통 약속: 전쟁 때 이 군주 편으로 돌아선다 (없으면 null) */
   secretTo: LordId | null;
+  /** 포로로 잡혀 있으면 잡은 군주 (풀려나거나 등용될 때까지) */
+  captiveOf: LordId | null;
 };
 
 export type GameState = {
@@ -58,7 +60,7 @@ export function pickGovernor(officers: Record<string, OfficerState>, city: CityI
 export function newGame(player: LordId, now: number): GameState {
   const officers: Record<string, OfficerState> = Object.fromEntries(OFFICER_IDS.map(id => {
     const o = OFFICERS[id];
-    return [id, { lord: o.lord, city: o.city, loyalty: o.lord ? (o.bond === o.lord || LORDS[o.lord].officer === id ? 100 : 55 + o.duty * 7) : 0, found: !!o.lord, acted: false, secretTo: null }];
+    return [id, { lord: o.lord, city: o.city, loyalty: o.lord ? (o.bond === o.lord || LORDS[o.lord].officer === id ? 100 : 55 + o.duty * 7) : 0, found: !!o.lord, acted: false, secretTo: null, captiveOf: null }];
   }));
   const owner = (c: CityId) => LORD_IDS.find(l => LORDS[l].cities.includes(c)) ?? null;
   const cities = Object.fromEntries(CITY_IDS.map(c => {

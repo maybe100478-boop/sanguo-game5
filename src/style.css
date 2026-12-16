@@ -86,3 +86,15 @@ html, body { margin: 0; height: 100%; background: #0e0b08; color: #f1e4c8; overf
 .result .face { width: calc(var(--u) * 12); height: calc(var(--u) * 12); }
 .result.ok h2 { color: #ffd75a; }
 .result.fail h2 { color: #c9b994; }
+
+/* ---------- 출진 준비·포로 ---------- */
+.march { min-width: min(60em, calc(var(--gw) * 0.88)); }
+.rows { display: flex; flex-direction: column; gap: 0.4em; }
+.row.unit { display: flex; align-items: center; gap: 0.7em; padding: 0.35em 0.6em; background: #2e2318; border: 0.12em solid #4a3b28; border-radius: 0.5em; flex-wrap: wrap; }
+.row.unit.on { border-color: #d9b048; background: #3a2c1a; }
+.row.unit .who { display: inline-flex; align-items: center; gap: 0.5em; min-width: 7em; font-weight: 700; }
+.row.unit .who .face { width: 2.4em; height: 2.4em; }
+.tactics { display: flex; gap: 0.3em; margin-left: auto; }
+.btn.tac.on { background: #8a5a1a; border-color: #f3d98f; }
+.troops-row { display: flex; align-items: center; gap: 0.8em; }
+.troops-row input { flex: 1; accent-color: #d9b048; }

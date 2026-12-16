@@ -4,6 +4,7 @@ import { SCREEN } from "./data/screen";
 import { MapScene } from "./scenes/MapScene";
 import { SelectScene } from "./scenes/SelectScene";
 import { TitleScene } from "./scenes/TitleScene";
+import { WarScene } from "./scenes/WarScene";
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -12,6 +13,6 @@ const game = new Phaser.Game({
   width: SCREEN.width,
   height: SCREEN.height,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-  scene: [TitleScene, SelectScene, MapScene]
+  scene: [TitleScene, SelectScene, MapScene, WarScene]
 });
 if (new URLSearchParams(location.search).has("debug")) Object.assign(window, { game });

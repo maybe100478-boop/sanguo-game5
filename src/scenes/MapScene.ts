@@ -8,6 +8,7 @@ import { canFullscreen, toggleFullscreen } from "../fullscreen";
 import { getState, setState } from "../store";
 import { showOfficerList } from "../ui/officers";
 import { showPersonnel } from "../ui/personnel";
+import { showMilitary } from "../ui/military";
 import { showPlots } from "../ui/plots";
 import { closePopup, el } from "../ui/popup";
 import { faceEl, toast } from "../ui/portrait";
@@ -27,7 +28,11 @@ export class MapScene extends Phaser.Scene {
   private selected: CityId | null = null;
   private sheet: HTMLElement | null = null;
 
+  private focus: CityId | null = null;
+
   constructor() { super("map"); }
+
+  init(data: { focus?: CityId }) { this.focus = data?.focus ?? null; }
 
   create() {
     const s = getState();
@@ -45,7 +50,8 @@ export class MapScene extends Phaser.Scene {
     this.views = makeCities(this, c => this.select(c));
     this.events.once("shutdown", () => { this.sheet?.remove(); closePopup(); });
     this.refresh();
-    this.select(LORDS[s.player].capital);
+    const mine = s.cities[LORDS[s.player].capital].owner === s.player ? LORDS[s.player].capital : (Object.keys(s.cities) as CityId[]).find(c => s.cities[c].owner === s.player);
+    this.select(this.focus ?? mine ?? LORDS[s.player].capital);
   }
 
   private refresh() {
@@ -108,6 +114,7 @@ export class MapScene extends Phaser.Scene {
         const after = () => { this.refresh(); this.select(id); };
         if (name === "인사") showPersonnel(id, after);
         else if (name === "계략") showPlots(id, after);
+        else if (name === "군사") showMilitary(id, after, setup => this.scene.start("war", { setup }));
         else toast(`「${name}」 명령은 다음 단계에서 만든다`);
       });
       cmds.append(b);
