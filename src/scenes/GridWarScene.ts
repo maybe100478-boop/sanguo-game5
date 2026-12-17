@@ -9,7 +9,10 @@ import {
   unitAt, unitOf, type Battle, type GridEvent, type GridUnit
 } from "../rules/grid";
 import { makeRandom, newSeed } from "../rules/random";
-import { applyWar, stat, unitName, type WarSetup } from "../rules/war";
+import { attackHead } from "../rules/ai";
+import { eulreul } from "../rules/josa";
+import { applyWar, stat, unitName, type Side, type WarSetup } from "../rules/war";
+import { month } from "../monthFlow";
 import { getState, setState } from "../store";
 import { showPrisoners } from "../ui/military";
 import { closePopup, el, openPopup } from "../ui/popup";
@@ -52,7 +55,11 @@ export class GridWarScene extends Phaser.Scene {
 
   constructor() { super("grid"); }
 
-  init(data: { setup: WarSetup }) {
+  /** 내가 어느 쪽인가 (공격 / 내 도시를 지킴) */
+  private me: Side = "atk";
+
+  init(data: { setup: WarSetup; defend?: boolean }) {
+    this.me = data.defend ? "def" : "atk";
     this.seed = newSeed();
     this.b = createBattle(data.setup, makeRandom(this.seed));
     this.sprites.clear();
@@ -69,7 +76,7 @@ export class GridWarScene extends Phaser.Scene {
 
     // 위 막대
     this.add.rectangle(width / 2, 30, width, 60, 0x1a140e, 0.95);
-    this.add.text(X0, 30, `${CITIES[setup.city].name} 공략전`, { fontFamily: FONT, fontSize: "30px", color: "#f3d98f" }).setOrigin(0, 0.5);
+    this.add.text(X0, 30, `${CITIES[setup.city].name} ${this.me === "def" ? "수비전" : "공략전"}`, { fontFamily: FONT, fontSize: "30px", color: "#f3d98f" }).setOrigin(0, 0.5);
     this.top = this.add.text(X0 + 250, 30, "", { fontFamily: FONT_PLAIN, fontSize: "24px", color: "#e8dcc0" }).setOrigin(0, 0.5);
 
     // 오른쪽 판
@@ -98,9 +105,11 @@ export class GridWarScene extends Phaser.Scene {
         if (x >= 0 && y >= 0 && x < GRID.cols && y < GRID.rows) void this.tapCell(x, y);
       });
     this.events.once("shutdown", () => closePopup());
-    this.say("우리 부대를 누르면 갈 수 있는 칸이 보인다. 본성(깃발)에 들어가면 함락!");
+    this.say(this.me === "atk" ? "우리 부대를 누르면 갈 수 있는 칸이 보인다. 본성(깃발)에 들어가면 함락!" : "적이 먼저 움직인다. 본성(깃발)을 빼앗기지 말고 20일을 버티시오!");
     for (const e of this.b.log) if (e.kind === "betray") this.say(`${unitName(unitOf(this.b, e.unit))} 부대가 돌아섰다!`);
     this.refresh();
+    // 지키는 쪽이면 적(공격 쪽)이 먼저 움직인다
+    if (this.me === "def") { this.busy = true; this.refresh(); void this.enemyPhase(); }
   }
 
   /* ---------- 그리기 ---------- */
@@ -142,7 +151,7 @@ export class GridWarScene extends Phaser.Scene {
   private makeSprite(u: GridUnit): Sprite {
     const color = this.lordColor(u);
     const box = this.add.container(cx(u.x), cy(u.y)).setDepth(5);
-    box.add(this.add.circle(0, -8, 27, color).setStrokeStyle(3, u.side === "atk" ? 0xfff3c4 : 0x1a140e));
+    box.add(this.add.circle(0, -8, 27, color).setStrokeStyle(3, u.side === this.me ? 0xfff3c4 : 0x1a140e));
     if (u.officer) {
       const k = `grid-face-${u.officer}-${color}`;
       const put = () => { if (box.scene) box.addAt(this.add.image(0, -8, k).setDisplaySize(50, 50), 1); };
@@ -166,7 +175,7 @@ export class GridWarScene extends Phaser.Scene {
     s.num.setText(String(u.troops));
     s.shield.setVisible(u.guard);
     if (u.out) s.box.setVisible(false);
-    else s.box.setAlpha(u.side === "atk" && this.b.turn === "atk" && u.acted ? 0.55 : 1);
+    else s.box.setAlpha(u.side === this.me && this.b.turn === this.me && u.acted ? 0.55 : 1);
   }
 
   private refresh() {
@@ -174,7 +183,7 @@ export class GridWarScene extends Phaser.Scene {
     for (const u of b.units) this.paintSprite(u);
     const food = Math.max(0, Math.floor(b.food));
     const left = GRID.maxDays - b.day + 1;
-    this.top.setText(`${b.day}일째 (남은 날 ${left}) · 군량 ${food} · ${b.turn === "atk" ? "우리 차례" : "적 차례"}`);
+    this.top.setText(`${b.day}일째 (남은 날 ${left}) · 군량 ${food} · ${b.turn === this.me ? "우리 차례" : "적 차례"}`);
     // 표시
     const g = this.marks.clear();
     const u = this.sel;
@@ -205,15 +214,18 @@ export class GridWarScene extends Phaser.Scene {
       ]);
     } else {
       this.infoName.setText("부대를 고르시오");
-      const atk = alive(b, "atk").reduce((n, x) => n + x.troops, 0), def = alive(b, "def").reduce((n, x) => n + x.troops, 0);
-      this.info.setText([`우리 ${alive(b, "atk").length}부대 · ${atk}명`, `적 ${alive(b, "def").length}부대 · ${def}명`, "본성에 들어가거나 적을 모두 무너뜨리면 승리"]);
+      const foe: Side = this.me === "atk" ? "def" : "atk";
+      const sum = (side: Side) => alive(b, side).reduce((n, x) => n + x.troops, 0);
+      this.info.setText([`우리 ${alive(b, this.me).length}부대 · ${sum(this.me)}명`, `적 ${alive(b, foe).length}부대 · ${sum(foe)}명`,
+        this.me === "atk" ? "본성에 들어가거나 적을 모두 무너뜨리면 승리" : `본성을 지키며 ${GRID.maxDays}일을 버티거나 적을 모두 무너뜨리면 승리`]);
     }
-    const mine = !!u && u.side === "atk" && b.turn === "atk" && !u.acted && !u.out;
+    const mine = !!u && u.side === this.me && b.turn === this.me && !u.acted && !u.out;
     const canF = mine && canFire(u!) && fireTargets(b, u!).length > 0;
     this.setBtn(this.btn.fire, canF, this.fireMode ? "화계 취소" : u && canFire(u) ? `화계 (${u.fires}번 남음)` : u && u.fires <= 0 ? "화계 (다 씀)" : "화계 (지력 60↑)");
     this.setBtn(this.btn.guard, mine, "대기 (덜 다침)");
-    this.setBtn(this.btn.end, b.turn === "atk" && !b.winner && !this.busy, "차례 끝 ▶");
-    this.setBtn(this.btn.retreat, b.turn === "atk" && !b.winner && !this.busy, this.retreatAsk ? "정말 퇴각? (한 번 더)" : "퇴각");
+    this.setBtn(this.btn.end, b.turn === this.me && !b.winner && !this.busy, "차례 끝 ▶");
+    this.setBtn(this.btn.retreat, this.me === "atk" && b.turn === "atk" && !b.winner && !this.busy, this.retreatAsk ? "정말 퇴각? (한 번 더)" : "퇴각");
+    this.btn.retreat.box.setVisible(this.me === "atk"); this.btn.retreat.label.setVisible(this.me === "atk");
   }
 
   private setBtn(btn: Button, on: boolean, text: string) {
@@ -234,7 +246,7 @@ export class GridWarScene extends Phaser.Scene {
   /* ---------- 누르기 ---------- */
 
   private async tapCell(x: number, y: number) {
-    if (this.busy || this.b.winner || this.b.turn !== "atk") return;
+    if (this.busy || this.b.winner || this.b.turn !== this.me) return;
     this.retreatAsk = false;
     const b = this.b, u = this.sel;
     const there = unitAt(b, x, y);
@@ -244,9 +256,9 @@ export class GridWarScene extends Phaser.Scene {
       else { this.fireMode = false; this.refresh(); }
       return;
     }
-    if (there && there.side === "atk") { this.sel = there; this.refresh(); return; }
-    if (there && there.side === "def") {
-      if (u && u.side === "atk" && !u.acted && this.attackable(u).includes(there)) {
+    if (there && there.side === this.me) { this.sel = there; this.refresh(); return; }
+    if (there) {
+      if (u && u.side === this.me && !u.acted && this.attackable(u).includes(there)) {
         if (!meleeTargets(b, u).includes(there)) {
           // 걸어가서 친다: 적 옆 칸 중 이동력이 가장 적게 드는 곳 (땅이 좋으면 먼저)
           const reach = reachable(b, u);
@@ -267,7 +279,7 @@ export class GridWarScene extends Phaser.Scene {
       return;
     }
     // 빈 칸: 움직이기
-    if (u && u.side === "atk" && !u.moved && !u.acted && reachable(b, u).has(y * GRID.cols + x)) {
+    if (u && u.side === this.me && !u.moved && !u.acted && reachable(b, u).has(y * GRID.cols + x)) {
       await this.run(moveUnit(b, u, x, y));
       this.after();
       return;
@@ -302,24 +314,32 @@ export class GridWarScene extends Phaser.Scene {
   private after() {
     if (this.b.winner) { this.finish(); return; }
     if (this.sel?.acted || this.sel?.out) {
-      const next = alive(this.b, "atk").find(u => !u.acted);
+      const next = alive(this.b, this.me).find(u => !u.acted);
       this.sel = next ?? null;
     }
     this.refresh();
   }
 
   private async endMyTurn() {
-    if (this.busy || this.b.turn !== "atk" || this.b.winner) return;
+    if (this.busy || this.b.turn !== this.me || this.b.winner) return;
     this.sel = null; this.fireMode = false; this.retreatAsk = false;
     this.busy = true;
     this.refresh();
-    await this.run(endTurn(this.b));          // → 적 차례
-    await this.banner("적의 차례", 700);
-    await this.run(aiTurn(this.b));
-    if (!this.b.winner) await this.run(endTurn(this.b)); // → 다음 날
+    await this.run(endTurn(this.b)); // → 적 차례 (지키는 쪽이면 다음 날)
+    await this.enemyPhase();
+  }
+
+  /** 적 차례: 컴퓨터가 두고, 다시 내 차례로 */
+  private async enemyPhase() {
+    this.busy = true;
+    if (!this.b.winner) {
+      await this.banner("적의 차례", 700);
+      await this.run(aiTurn(this.b));
+      if (!this.b.winner) await this.run(endTurn(this.b));
+    }
     this.busy = false;
     if (this.b.winner) { this.finish(); return; }
-    this.sel = alive(this.b, "atk").find(u => !u.acted) ?? null;
+    this.sel = alive(this.b, this.me).find(u => !u.acted) ?? null;
     this.refresh();
   }
 
@@ -426,20 +446,28 @@ export class GridWarScene extends Phaser.Scene {
     if (this.done) return;
     this.done = true;
     this.refresh();
+    const setup = this.b.setup;
     const report = toReport(this.b);
-    const win = report.winner === "atk";
-    this.add.text(X0 + (GRID.cols * T) / 2, Y0 + (GRID.rows * T) / 2, win ? "승리" : this.b.retreated ? "퇴각" : "패배", {
+    const win = report.winner === this.me;
+    const title = this.me === "def" ? (win ? "막아 냈다" : "함락") : win ? "승리" : this.b.retreated ? "퇴각" : "패배";
+    this.add.text(X0 + (GRID.cols * T) / 2, Y0 + (GRID.rows * T) / 2, title, {
       fontFamily: FONT, fontSize: "120px", color: win ? "#ffd75a" : "#ff6a5a", stroke: "#000", strokeThickness: 10
     }).setOrigin(0.5).setDepth(30);
-    const res = applyWar(getState(), this.b.setup, report, makeRandom(this.seed + 1));
+    const res = applyWar(getState(), setup, report, makeRandom(this.seed + 1));
     setState(res.state);
+    // 지키는 싸움: 첫 줄(공격 쪽에서 본 말)을 바꾸고, 이번 달 소식에 넣는다
+    const city = CITIES[setup.city].name;
+    const lines = this.me === "def" ? [win ? `${eulreul(city)} 지켜 냈다! ${LORDS[setup.attacker].name} 군이 물러났다.` : `${eulreul(city)} 빼앗겼다.`, ...res.text.slice(1)] : res.text;
+    if (this.me === "def") month.ai?.news.push(attackHead(setup, res.captured));
+    const mine = res.prisoners.filter(id => getState().officers[id].captiveOf === getState().player);
     this.time.delayedCall(900, () => {
       const box = el("div", "card result");
-      box.append(el("h2", "", win ? "승리" : this.b.retreated ? "퇴각" : "패배"));
-      for (const t of res.text) box.append(el("p", "", t));
-      const toMap = () => this.scene.start("map", { focus: res.captured ? this.b.setup.city : this.b.setup.from });
-      openPopup(box, () => (res.prisoners.length ? showPrisoners(() => {}, toMap) : toMap()));
-      box.querySelector(".popup-close")!.textContent = res.prisoners.length ? "포로 처리하기" : "지도로";
+      box.append(el("h2", "", title));
+      for (const t of lines) box.append(el("p", "", t));
+      const focus = this.me === "def" || res.captured ? setup.city : setup.from;
+      const toMap = () => this.scene.start("map", { focus, resume: this.me === "def" });
+      openPopup(box, () => (mine.length ? showPrisoners(() => {}, toMap) : toMap()));
+      box.querySelector(".popup-close")!.textContent = mine.length ? "포로 처리하기" : "지도로";
     });
   }
 }

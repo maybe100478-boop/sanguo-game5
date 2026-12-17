@@ -5,7 +5,10 @@ import { OFFICERS } from "../data/officers";
 import { FONT, FONT_PLAIN, SCREEN, TOP_BAR } from "../data/screen";
 import { dateOf, endMonth, lordTotals, officersIn } from "../rules/state";
 import { canFullscreen, toggleFullscreen } from "../fullscreen";
-import { gameEnd, runAI, type AiResult } from "../rules/ai";
+import { gameEnd, pendingSetup, resolvePendingAuto, runAI, type AiResult } from "../rules/ai";
+import { eulreul } from "../rules/josa";
+import type { WarSetup } from "../rules/war";
+import { month } from "../monthFlow";
 import { atPeace, relationText } from "../rules/diplomacy";
 import { makeRandom, newSeed } from "../rules/random";
 import { getState, setState } from "../store";
@@ -38,7 +41,10 @@ export class MapScene extends Phaser.Scene {
 
   constructor() { super("map"); }
 
-  init(data: { focus?: CityId }) { this.focus = data?.focus ?? null; }
+  /** 내 도시 싸움(칸 지도)을 마치고 돌아왔다 → 남은 달 넘기기를 이어 간다 */
+  private resume = false;
+
+  init(data: { focus?: CityId; resume?: boolean }) { this.focus = data?.focus ?? null; this.resume = !!data?.resume; }
 
   create() {
     const s = getState();
@@ -61,6 +67,8 @@ export class MapScene extends Phaser.Scene {
     if (end) { this.showEnd(end); return; }
     const mine = s.cities[LORDS[s.player].capital].owner === s.player ? LORDS[s.player].capital : (Object.keys(s.cities) as CityId[]).find(c => s.cities[c].owner === s.player);
     this.select(this.focus ?? mine ?? LORDS[s.player].capital);
+    // 달 넘기기 도중이면 (싸움에서 돌아왔거나, 도중에 껐다 켰으면) 이어 간다
+    if (this.resume || s.midMonth) this.time.delayedCall(300, () => this.continueMonth());
   }
 
   private refresh() {
@@ -75,9 +83,66 @@ export class MapScene extends Phaser.Scene {
 
   private nextMonth() {
     closePopup();
-    // 다른 군주들이 움직이고 → 한 달이 지난다
-    const ai = runAI(getState(), aiRand);
-    setState(endMonth(ai.state));
+    if (getState().midMonth) { this.continueMonth(); return; }
+    // 다른 군주들이 움직이고 → (내 도시로 쳐들어온 싸움을 치르고) → 한 달이 지난다
+    const ai = runAI(getState(), aiRand, true);
+    month.ai = ai;
+    setState({ ...ai.state, midMonth: ai.pending });
+    this.continueMonth();
+  }
+
+  /** 남은 내 도시 싸움을 하나씩. 다 끝나면 한 달을 넘긴다 */
+  private continueMonth() {
+    const ai = month.ai ?? (month.ai = { state: getState(), news: [], wars: [], pending: [] });
+    const queue = [...(getState().midMonth ?? [])];
+    while (queue.length) {
+      const p = queue.shift()!;
+      setState({ ...getState(), midMonth: queue });
+      const setup = pendingSetup(getState(), p);
+      if (setup) { this.refresh(); this.askDefense(setup, ai); return; }
+    }
+    month.ai = null;
+    this.finishMonth(ai);
+  }
+
+  /** 적이 쳐들어왔다: 직접 지휘 / 자동 전투 */
+  private askDefense(setup: WarSetup, ai: AiResult) {
+    this.select(setup.city);
+    const box = el("div", "card defend");
+    const atkTroops = setup.atk.reduce((n, u) => n + u.troops, 0);
+    const c = getState().cities[setup.city];
+    box.append(el("h2", "", "적이 쳐들어왔다!"),
+      el("p", "", `${LORDS[setup.attacker].name} 군이 ${CITIES[setup.from].name}에서 ${CITIES[setup.city].name}에 쳐들어왔다.`),
+      el("p", "muted", `적 병력 ${atkTroops} · 장수 ${setup.atk.length}명  /  우리 병력 ${c.troops} · 성벽 ${c.wall}`));
+    const faces = el("div", "faces");
+    for (const u of setup.atk) if (u.officer) { const f = el("span", "who"); f.append(faceEl(u.officer, hex(LORDS[setup.attacker].color), true), OFFICERS[u.officer].name); faces.append(f); }
+    box.append(faces);
+    const row = el("div", "go-row");
+    const auto = el("button", "btn", "자동 전투");
+    auto.type = "button";
+    const lead = el("button", "btn gold", "직접 지휘 (칸 지도)");
+    lead.type = "button";
+    const runAuto = () => {
+      closePopup();
+      const r = resolvePendingAuto(getState(), setup, aiRand);
+      setState(r.state);
+      ai.news.push(r.war.text[0]);
+      ai.wars.push(r.war);
+      this.refresh();
+      toast(r.war.report.winner === "def" ? `${eulreul(CITIES[setup.city].name)} 지켜 냈다!` : `${eulreul(CITIES[setup.city].name)} 빼앗겼다.`);
+      this.continueMonth();
+    };
+    auto.addEventListener("click", runAuto);
+    lead.addEventListener("click", () => { closePopup(); this.scene.start("grid", { setup, defend: true }); });
+    row.append(auto, lead);
+    box.append(row);
+    openPopup(box, () => this.askDefense(setup, ai)); // 바깥을 눌러도 다시 묻는다
+    box.querySelector(".popup-close")!.remove(); // 둘 중 하나는 골라야 한다
+  }
+
+  /** 한 달 넘기기 마무리: 달이 바뀌고 소식 */
+  private finishMonth(ai: AiResult) {
+    setState(endMonth({ ...getState(), midMonth: undefined }));
     for (const l of Object.keys(ai.state.diplomacy) as LordId[]) {
       const was = ai.state.diplomacy[l], now = getState().diplomacy[l];
       if (was.ally > 0 && now.ally === 0) ai.news.unshift(`${LORDS[l].name} 군과의 동맹이 끝났다.`);

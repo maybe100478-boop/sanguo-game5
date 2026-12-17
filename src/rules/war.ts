@@ -231,8 +231,12 @@ export function applyWar(s0: GameState, setup: WarSetup, report: WarReport, rand
   for (const id of report.betrayed) s.officers[id] = { ...s.officers[id], lord: setup.attacker, loyalty: 70, secretTo: null, acted: true };
 
   const prisoners: string[] = [];
-  const capture = (id: string) => { s.officers[id] = { ...s.officers[id], captiveOf: setup.attacker, city: setup.city, acted: true }; prisoners.push(id); };
-  for (const id of report.duelCaptives) if (s.officers[id].lord !== setup.attacker) capture(id);
+  const capture = (id: string, by: LordId = setup.attacker) => { s.officers[id] = { ...s.officers[id], captiveOf: by, city: setup.city, acted: true }; prisoners.push(id); };
+  for (const id of report.duelCaptives) {
+    if (s.officers[id].lord !== setup.attacker) capture(id);
+    // 공격 쪽 장수가 일기토에서 잡혔고 성을 지켜 냈으면 지키는 쪽 포로 (함락되면 풀려난다)
+    else if (setup.defender && report.winner === "def" && id !== LORDS[setup.attacker].officer) capture(id, setup.defender); // 군주는 몸을 피한다
+  }
 
   let lordFell: LordId | null = null;
   if (report.winner === "atk") {

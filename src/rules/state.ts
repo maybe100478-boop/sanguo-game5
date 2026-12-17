@@ -49,6 +49,8 @@ export type GameState = {
   officers: Record<string, OfficerState>;
   /** 플레이어와 다른 군주의 관계 (신뢰, 동맹·휴전 남은 달) */
   diplomacy: Record<LordId, Relation>;
+  /** 달 가운데: 컴퓨터는 움직였고, 내 도시로 쳐들어온 싸움이 남아 있다 (다 끝나면 한 달이 지난다) */
+  midMonth?: { lord: LordId; from: CityId; target: CityId }[];
 };
 
 export type Relation = { trust: number; ally: number; truce: number };
