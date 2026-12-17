@@ -16,7 +16,12 @@ export const PERSONALITY: Record<LordId, Personality> = {
   yuanshao: { attackRatio: 1.7, plotChance: 0.2, poachChance: 0.2, desc: "균형" },
   caocao:   { attackRatio: 1.6, plotChance: 0.45, poachChance: 0.3, desc: "계략" },
   sunjian:  { attackRatio: 1.4, plotChance: 0.15, poachChance: 0.1, desc: "공격적" },
-  liubei:   { attackRatio: 2.0, plotChance: 0.15, poachChance: 0.25, desc: "인재·내정" }
+  liubei:   { attackRatio: 2.0, plotChance: 0.15, poachChance: 0.25, desc: "인재·내정" },
+  gongsunzan: { attackRatio: 1.5, plotChance: 0.1, poachChance: 0.1, desc: "공격적" },
+  liubiao:  { attackRatio: 2.4, plotChance: 0.15, poachChance: 0.15, desc: "지키기" },
+  yuanshu:  { attackRatio: 1.6, plotChance: 0.2, poachChance: 0.25, desc: "욕심" },
+  madeng:   { attackRatio: 1.4, plotChance: 0.1, poachChance: 0.1, desc: "공격적" },
+  liuzhang: { attackRatio: 2.4, plotChance: 0.15, poachChance: 0.1, desc: "지키기" }
 };
 
 export const AI = {

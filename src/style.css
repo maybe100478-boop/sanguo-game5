@@ -150,9 +150,10 @@ html, body { margin: 0; height: 100%; background: #0e0b08; color: #f1e4c8; overf
 .menu-item { min-height: 3.8em; padding: 0.8em 1em; }
 .btn { min-height: 2.3em; padding: 0.4em 1em; }
 .table td, .table th { padding: 0.45em 0.8em; }
-.lord-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35em; }
+.lord-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.3em; }
 .side .lord { min-width: 0; padding: 0.3em 0.2em; }
-.side .lord .face { width: calc(var(--u) * 5.4); height: calc(var(--u) * 5.4); }
+.side .lord .face { width: calc(var(--u) * 4.4); height: calc(var(--u) * 4.4); }
+.side .lord b { font-size: 0.8em; }
 .side p { margin: 0; }
 .side > .cmd { margin-top: auto; }
 

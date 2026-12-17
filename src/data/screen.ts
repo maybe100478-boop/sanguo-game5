@@ -6,7 +6,7 @@ export const FONT = '"Noto Serif KR", "Nanum Myeongjo", "Batang", serif';
 export const FONT_PLAIN = '"Noto Sans KR", "Malgun Gothic", sans-serif';
 
 /** 지도는 위 막대 아래, 오른쪽 도시 판의 왼쪽까지 쓴다 (판이 도시를 가리지 않게) */
-export const MAP_AREA = { top: 84, bottom: 680, left: 20, right: 900 };
+export const MAP_AREA = { top: 80, bottom: 650, left: 20, right: 900 };
 /** 오른쪽 도시 판의 왼쪽 끝 (게임 좌표) */
 export const SIDE_LEFT = 920;
 /** 데이터 좌표(x 250~1180, y 56~700 기준)를 지도 칸 안으로 옮긴다 */

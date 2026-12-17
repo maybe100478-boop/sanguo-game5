@@ -87,7 +87,30 @@ export const PROFILES: Record<string, Profile> = {
   menghuo:    p(180, "drill", "남쪽 땅의 왕. 사나운 부족들을 거느린다."),
   mizhu:      p(165, "farm", "서주의 큰 부자. 재산을 내어 주군을 돕는다."),
   sunqian:    p(165, "virtue", "부드러운 말씨로 여러 군주 사이를 오간 사신."),
-  liaohua:    p(170, "wall", "황건적 출신에서 일어나 오래 살아남은 장수.")
+  liaohua:    p(170, "wall", "황건적 출신에서 일어나 오래 살아남은 장수."),
+  gongsunzan: p(152, "charge", "흰 말을 탄 기병 백마의종을 거느린 북방의 장수."),
+  tianyu:     p(171, "farm", "변방을 잘 다스리는 젊은 인재. 오랑캐도 그를 따른다."),
+  yangang:    p(160, "charge", "공손찬의 기병을 이끄는 장수."),
+  liubiao:    p(142, "virtue", "학문을 아끼는 형주의 군주. 다툼보다 평화를 바란다."),
+  caimao:     p(155, "drill", "형주 수군을 이끄는 채씨 가문의 장수."),
+  kuaiyue:    p(160, "plot", "형주의 이름난 책사. 사람과 형세를 보는 눈이 있다."),
+  huangzu:    p(150, "wall", "강가 요새를 지키는 유표의 장수."),
+  wenpin:     p(165, "wall", "형주 북쪽 문을 지키는 성실한 장수."),
+  yuanshu:    p(155, "virtue", "원소의 아우. 옥새를 손에 넣고 황제를 꿈꾼다."),
+  jiling:     p(160, "duel", "세 갈래 창을 쓰는 원술의 맹장."),
+  zhangxun:   p(160, "charge", "원술의 대장군. 군을 거칠게 몰아붙인다."),
+  yanghong:   p(160, "plot", "원술 곁에서 꾀를 내는 장사."),
+  madeng:     p(156, "drill", "강족과 가까운 서량의 장수. 기병을 잘 기른다."),
+  pangde:     p(170, "duel", "관을 짊어지고 싸울 만큼 굳센 서량의 장수."),
+  hansui:     p(145, "plot", "서량에서 오래 살아남은 노회한 군벌."),
+  liuzhang:   p(162, "virtue", "익주를 물려받은 온화한 군주."),
+  zhangren:   p(160, "wall", "익주 제일의 장수. 매복과 수비에 능하다."),
+  yanyan:     p(150, "wall", "늙어서도 굽히지 않는 파군의 장수."),
+  huangquan:  p(165, "insight", "익주의 바른말 하는 신하. 형세를 잘 읽는다."),
+  fazheng:    p(176, "plot", "기묘한 꾀를 내는 익주의 책사. 은혜와 원수를 잊지 않는다."),
+  yufan:      p(164, "insight", "역학과 의술에 밝은 강동의 선비."),
+  jiangqin:   p(168, "wall", "강동의 수군 장수. 묵묵히 자리를 지킨다."),
+  zhangsong:  p(165, "farm", "볼품없는 겉모습과 달리 기억력이 뛰어난 익주의 관리.")
 };
 
 export const skillOf = (id: string): SkillId => PROFILES[id].skill;

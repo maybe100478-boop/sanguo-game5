@@ -36,7 +36,7 @@ describe("외교", () => {
     const r = propose(s, "truce", "xiapi", "liubei", "caocao", win);
     expect(r.ok).toBe(true);
     expect(atPeace(r.state, "caocao")).toBe(true);
-    expect(warTargets(r.state, "xiapi")).toEqual(["shouchun"]);
+    expect(warTargets(r.state, "xiapi")).toEqual(["shouchun", "beihai"]);
     expect(plotTargets(r.state, "xiapi")).toEqual([]);
     expect(poachTargets(r.state, "xiapi")).toEqual([]);
     let t = r.state;
@@ -60,7 +60,7 @@ describe("외교", () => {
 
   it("동맹 중인 컴퓨터 군주는 플레이어를 치지 않는다", () => {
     let s = city(newGame("liubei", 0), "chenliu", { troops: 50000 });
-    s = city(s, "xuchang", { troops: 99999 }); s = city(s, "ye", { troops: 99999 });
+    s = city(s, "xuchang", { troops: 99999 }); s = city(s, "ye", { troops: 99999 }); s = city(s, "pingyuan", { troops: 99999 });
     s = { ...s, turn: AI.peaceMonths };
     expect(aiLordMonth(s, "caocao", makeRandom(3)).wars.length).toBe(1);
     const allied = propose(s, "ally", "xiapi", "liubei", "caocao", win).state;
@@ -70,7 +70,7 @@ describe("외교", () => {
   });
 
   it("외교 상대는 살아 있는 다른 군주. 4판 저장에는 처음 관계가 붙는다", () => {
-    expect(diploTargets(newGame("liubei", 0))).toEqual(["dongzhuo", "yuanshao", "caocao", "sunjian"]);
+    expect(diploTargets(newGame("liubei", 0))).toEqual(["dongzhuo", "yuanshao", "caocao", "sunjian", "gongsunzan", "liubiao", "yuanshu", "madeng", "liuzhang"]);
     const m = new Map<string, string>();
     const st: Storage = { getItem: k => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); }, removeItem: k => { m.delete(k); } };
     const { diplomacy: _d, ...v4 } = newGame("liubei", 0);

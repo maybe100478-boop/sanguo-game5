@@ -15,7 +15,7 @@ describe("인사: 탐색", () => {
   it("숨은 재야를 찾으면 찾은 목록으로 옮겨지고, 찾은 장수는 이번 달 행동 완료", () => {
     let s = newGame("liubei", 0);
     s = at(s, "zhaoyun", "xiapi"); // 조운을 하비에 숨겨 둔다
-    for (const id of ["mizhu", "sunqian", "dianwei", "chengyu", "zhouyu"]) s = at(s, id, "beiping"); // 다른 재야는 멀리
+    for (const id of ["mizhu", "sunqian", "dianwei", "chengyu", "zhouyu", "taishici"]) s = at(s, id, "kuaiji"); // 다른 재야는 멀리
     expect(hiddenIn(s, "xiapi")).toEqual(["zhaoyun"]);
     const r = search(s, "xiapi", "jianyong", win);
     expect(r.ok).toBe(true);
@@ -60,14 +60,14 @@ describe("인사: 등용", () => {
 
   it("인연이 있으면 등용이 쉽다", () => {
     const s = newGame("liubei", 0);
-    expect(recruitChance(s, "jianyong", "zhaoyun")).toBeGreaterThan(recruitChance(s, "jianyong", "machao"));
+    expect(recruitChance(s, "jianyong", "zhaoyun")).toBeGreaterThan(recruitChance(s, "jianyong", "weiyan"));
   });
 
   it("실패하면 재야로 남고, 보낸 장수는 행동 완료", () => {
     const s = newGame("liubei", 0);
-    const r = recruit(s, "xiapi", "jianyong", "machao", lose);
+    const r = recruit(s, "xiapi", "jianyong", "weiyan", lose);
     expect(r.ok).toBe(false);
-    expect(r.state.officers.machao.lord).toBeNull();
+    expect(r.state.officers.weiyan.lord).toBeNull();
     expect(r.state.officers.jianyong.acted).toBe(true);
   });
 });

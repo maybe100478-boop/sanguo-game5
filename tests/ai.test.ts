@@ -17,7 +17,7 @@ describe("컴퓨터 군주", () => {
 
   it("처음 몇 달은 플레이어를 공격하지 않는다", () => {
     let s = city(newGame("liubei", 0), "chenliu", { troops: 50000 });
-    s = city(s, "xuchang", { troops: 99999 }); s = city(s, "ye", { troops: 99999 }); // 다른 이웃은 너무 세게
+    s = city(s, "xuchang", { troops: 99999 }); s = city(s, "ye", { troops: 99999 }); s = city(s, "pingyuan", { troops: 99999 }); // 다른 이웃은 너무 세게
     const early = aiLordMonth(s, "caocao", makeRandom(3));
     expect(early.wars).toEqual([]);
     const late = aiLordMonth({ ...s, turn: AI.peaceMonths }, "caocao", makeRandom(3));

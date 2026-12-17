@@ -31,7 +31,7 @@ describe("징병·훈련", () => {
 describe("출진 준비", () => {
   it("길로 이어진 남의 도시만, 혼란 중이면 못 나간다", () => {
     const s = newGame("liubei", 0);
-    expect(warTargets(s, "xiapi")).toEqual(["chenliu", "shouchun"]);
+    expect(warTargets(s, "xiapi")).toEqual(["chenliu", "shouchun", "beihai"]);
     expect(canMarch(s, "xiapi")).toBeNull();
     expect(canMarch(withCity(s, "xiapi", { confused: 1 }), "xiapi")).toContain("혼란");
   });
