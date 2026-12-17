@@ -35,10 +35,14 @@ export class WarScene extends Phaser.Scene {
 
   constructor() { super("war"); }
 
-  init(data: { setup: WarSetup }) {
+  /** 다시 보기: 이미 끝난 전쟁(컴퓨터가 내 도시를 친 것)을 보여 주기만 하고 반영은 안 한다 */
+  private replay: { text: string[] } | null = null;
+
+  init(data: { setup: WarSetup; report?: WarReport; text?: string[] }) {
     this.setup = data.setup;
     this.seed = newSeed();
-    this.report = resolveAuto(this.setup, makeRandom(this.seed));
+    this.replay = data.report ? { text: data.text ?? [] } : null;
+    this.report = data.report ?? resolveAuto(this.setup, makeRandom(this.seed));
     this.cards.clear();
     this.lines = [];
     this.skipping = false;
@@ -201,7 +205,20 @@ export class WarScene extends Phaser.Scene {
   private finish() {
     if (this.done) return;
     this.done = true;
-    const win = this.report.winner === "atk";
+    // 다시 보기면 나는 지키는 쪽이다
+    const win = this.replay ? this.report.winner === "def" : this.report.winner === "atk";
+    if (this.replay) {
+      this.add.text(SCREEN.width / 2, 330, win ? "막아 냈다" : "함락", { fontFamily: FONT, fontSize: "110px", color: win ? "#ffd75a" : "#ff6a5a", stroke: "#000", strokeThickness: 10 }).setOrigin(0.5).setDepth(30);
+      const text = this.replay.text;
+      this.time.delayedCall(900, () => {
+        const box = el("div", "card result");
+        box.append(el("h2", "", win ? "막아 냈다" : "함락"));
+        for (const t of text) box.append(el("p", "", t));
+        openPopup(box, () => this.scene.start("map", { focus: this.setup.city }));
+        box.querySelector(".popup-close")!.textContent = "지도로";
+      });
+      return;
+    }
     this.add.text(SCREEN.width / 2, 330, win ? "승리" : "패배", { fontFamily: FONT, fontSize: "120px", color: win ? "#ffd75a" : "#ff6a5a", stroke: "#000", strokeThickness: 10 }).setOrigin(0.5).setDepth(30);
     const res = applyWar(getState(), this.setup, this.report, makeRandom(this.seed + 1));
     setState(res.state);

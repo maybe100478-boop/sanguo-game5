@@ -103,3 +103,11 @@ html, body { margin: 0; height: 100%; background: #0e0b08; color: #f1e4c8; overf
 .face.click { cursor: pointer; box-shadow: 0 0 0 0.15em #f3d98f55; }
 .face.click:hover { box-shadow: 0 0 0 0.2em #f3d98f; }
 .grid b { font-size: 1.05em; }
+
+/* ---------- 소식 ---------- */
+.news { min-width: min(46em, calc(var(--gw) * 0.8)); }
+.news-list { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 0.3em; max-height: 50vh; overflow-y: auto; }
+.news-list li.warn { color: #ff9a7a; font-weight: 700; }
+
+.result p { margin: 0.15em 0; }
+.result .btn { margin-top: 0.4em; }

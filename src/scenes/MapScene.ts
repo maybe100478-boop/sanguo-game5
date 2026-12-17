@@ -5,18 +5,21 @@ import { OFFICERS } from "../data/officers";
 import { FONT, FONT_PLAIN, SCREEN, TOP_BAR } from "../data/screen";
 import { dateOf, endMonth, lordTotals, officersIn } from "../rules/state";
 import { canFullscreen, toggleFullscreen } from "../fullscreen";
+import { gameEnd, runAI, type AiResult } from "../rules/ai";
+import { makeRandom, newSeed } from "../rules/random";
 import { getState, setState } from "../store";
 import { showOfficerList } from "../ui/officers";
 import { showPersonnel } from "../ui/personnel";
 import { showDomestic, showMove } from "../ui/domestic";
 import { showMilitary } from "../ui/military";
 import { showPlots } from "../ui/plots";
-import { closePopup, el } from "../ui/popup";
+import { closePopup, el, openPopup } from "../ui/popup";
 import { faceEl, toast } from "../ui/portrait";
 import { makeButton } from "./button";
 import { makeCities, paintCities, type CityView } from "./cityLayer";
 import { drawMap } from "./mapArt";
 
+const aiRand = makeRandom(newSeed());
 const hex = (n: number) => `#${n.toString(16).padStart(6, "0")}`;
 /** 명령 분야 (다음 단계부터 하나씩 채운다) */
 const COMMANDS = ["내정", "군사", "인사", "계략", "외교", "이동"];
@@ -51,6 +54,9 @@ export class MapScene extends Phaser.Scene {
     this.views = makeCities(this, c => this.select(c));
     this.events.once("shutdown", () => { this.sheet?.remove(); closePopup(); });
     this.refresh();
+    // 전쟁 다시 보기에서 돌아왔는데 이미 끝난 판이면
+    const end = gameEnd(s);
+    if (end) { this.showEnd(end); return; }
     const mine = s.cities[LORDS[s.player].capital].owner === s.player ? LORDS[s.player].capital : (Object.keys(s.cities) as CityId[]).find(c => s.cities[c].owner === s.player);
     this.select(this.focus ?? mine ?? LORDS[s.player].capital);
   }
@@ -66,9 +72,14 @@ export class MapScene extends Phaser.Scene {
   }
 
   private nextMonth() {
-    const before = getState();
-    setState(endMonth(before));
+    closePopup();
+    // 다른 군주들이 움직이고 → 한 달이 지난다
+    const ai = runAI(getState(), aiRand);
+    setState(endMonth(ai.state));
     const d = dateOf(getState().turn);
+    const end = gameEnd(getState());
+    if (end) { this.showEnd(end, ai); return; }
+    if (ai.news.length) this.time.delayedCall(900, () => this.showNews(ai));
     const banner = this.add.text(SCREEN.width / 2, 300, d.text, {
       fontFamily: FONT, fontSize: "80px", color: "#f3d98f", stroke: "#1a140e", strokeThickness: 10
     }).setOrigin(0.5).setDepth(30).setAlpha(0);
@@ -76,6 +87,39 @@ export class MapScene extends Phaser.Scene {
     if (d.month === 9) toast("가을 수확! 도시마다 식량이 들어왔다");
     this.refresh();
     if (this.selected) this.select(this.selected);
+  }
+
+  /** 이번 달 소식. 내 도시가 공격받았으면 그 전쟁을 볼 수 있다 */
+  private showNews(ai: AiResult) {
+    const box = el("div", "card news");
+    box.append(el("h2", "", `${dateOf(getState().turn).text} 소식`));
+    const list = el("ul", "news-list");
+    for (const n of ai.news) list.append(el("li", n.includes(LORDS[getState().player].name) || ai.wars.some(w => w.text[0] === n) ? "warn" : "", n));
+    box.append(list);
+    for (const w of ai.wars) {
+      const b = el("button", "btn gold", `${CITIES[w.setup.city].name} 전투 보기`);
+      b.type = "button";
+      b.addEventListener("click", () => { closePopup(); this.scene.start("war", { setup: w.setup, report: w.report, text: w.text }); });
+      box.append(b);
+    }
+    openPopup(box);
+  }
+
+  /** 끝: 천하통일 또는 패배 */
+  private showEnd(end: "win" | "lose", ai?: AiResult) {
+    const box = el("div", "card result");
+    box.append(el("h2", "", end === "win" ? "천하통일!" : "패배"),
+      el("p", "", end === "win" ? `${LORDS[getState().player].name}의 깃발 아래 천하가 하나가 되었다. (${dateOf(getState().turn).text})` : "마지막 도시를 잃었다. 다시 일어서자."));
+    for (const n of ai?.news ?? []) box.append(el("p", "muted", n));
+    // 마지막 전투를 볼 수 있다 (보고 나면 다시 이 창)
+    for (const w of ai?.wars ?? []) {
+      const b = el("button", "btn gold", `${CITIES[w.setup.city].name} 전투 보기`);
+      b.type = "button";
+      b.addEventListener("click", () => { closePopup(); this.scene.start("war", { setup: w.setup, report: w.report, text: w.text }); });
+      box.append(b);
+    }
+    openPopup(box, () => this.scene.start("title"));
+    box.querySelector(".popup-close")!.textContent = "처음으로";
   }
 
   private select(id: CityId) {

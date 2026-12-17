@@ -242,7 +242,8 @@ export function applyWar(s0: GameState, setup: WarSetup, report: WarReport, rand
     // 군주가 잡혔거나 도시가 하나도 없으면 그 세력은 무너진다
     if (setup.defender && (prisoners.includes(LORDS[setup.defender].officer) || citiesOf(s, setup.defender).length === 0)) {
       lordFell = setup.defender;
-      for (const c of citiesOf(s, setup.defender)) s.cities[c] = { ...s.cities[c], owner: null, governor: null };
+      // 남은 도시는 주인 없는 땅이 되고, 병사 절반이 흩어진다
+      for (const c of citiesOf(s, setup.defender)) s.cities[c] = { ...s.cities[c], owner: null, governor: null, troops: Math.floor(s.cities[c].troops * 0.5) };
       for (const id of OFFICER_IDS) if (s.officers[id].lord === setup.defender && !s.officers[id].captiveOf) s.officers[id] = { ...s.officers[id], lord: null, loyalty: 0, found: true };
       text.push(`${LORDS[setup.defender].name} 세력이 무너졌다!`);
     }
