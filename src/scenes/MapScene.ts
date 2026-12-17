@@ -177,7 +177,7 @@ export class MapScene extends Phaser.Scene {
         const after = () => { this.refresh(); this.select(id); };
         if (name === "인사") showPersonnel(id, after);
         else if (name === "계략") showPlots(id, after);
-        else if (name === "군사") showMilitary(id, after, setup => this.scene.start("war", { setup }));
+        else if (name === "군사") showMilitary(id, after, (setup, mode) => this.scene.start(mode === "grid" ? "grid" : "war", { setup }));
         else if (name === "내정") showDomestic(id, after);
         else if (name === "이동") showMove(id, after);
         else if (name === "외교") showDiplomacy(id, after);

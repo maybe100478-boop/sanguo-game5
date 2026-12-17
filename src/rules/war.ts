@@ -114,8 +114,19 @@ export type WarReport = {
   betrayed: string[];
 };
 
-const stat = (u: WarUnit) => u.officer ? OFFICERS[u.officer] : { ...WAR.militia, name: "수비대", pol: 0, cha: 0 };
+export const stat = (u: Pick<WarUnit, "officer">) => u.officer ? OFFICERS[u.officer] : { ...WAR.militia, name: "수비대", pol: 0, cha: 0 };
 export const unitName = (u: Pick<WarUnit, "officer">) => (u.officer ? OFFICERS[u.officer].name : "수비대");
+
+/** 부대 힘: 통솔·훈련·무력, 혼란, 보물 (자동 전투와 칸 지도 전투가 같이 쓴다) */
+export function unitPower(setup: WarSetup, side: Side, officer: string | null, training: number) {
+  const o = stat({ officer });
+  let p = (1 - WAR.leadWeight + (o.lead / 100) * WAR.leadWeight) * (1 - WAR.trainWeight + (training / 100) * WAR.trainWeight) * (0.8 + o.war / 500);
+  if (side === "def" && setup.confused) p *= WAR.confusedPower;
+  return p * (1 + (itemOf(officer)?.power ?? 0)); // 보물 (적토마 등)
+}
+
+/** 일기토 무력: 특기 「일기」 +10, 보물(청룡언월도 등) */
+export const duelWar = (officer: string | null) => stat({ officer }).war + (hasSkill(officer, "duel") ? SK.duel : 0) + (itemOf(officer)?.duel ?? 0);
 
 /** 계산기 모양: 준비 → 결과. 칸 지도 턴제도 이 모양으로 만든다 */
 export type WarResolver = (setup: WarSetup, rand: Random) => WarReport;
@@ -130,12 +141,7 @@ export const resolveAuto: WarResolver = (setup, rand) => {
   const alive = (side: Side) => units.filter(u => u.side === side && !u.out);
   const total = (side: Side) => alive(side).reduce((n, u) => n + u.troops, 0);
   const training = (u: WarUnit) => (u.side === "atk" ? setup.atkTraining : setup.defTraining);
-  const power = (u: WarUnit) => {
-    const o = stat(u);
-    let p = (1 - WAR.leadWeight + (o.lead / 100) * WAR.leadWeight) * (1 - WAR.trainWeight + (training(u) / 100) * WAR.trainWeight) * (0.8 + o.war / 500);
-    if (u.side === "def" && setup.confused) p *= WAR.confusedPower;
-    return p * (1 + (itemOf(u.officer)?.power ?? 0)); // 보물 (적토마 등)
-  };
+  const power = (u: WarUnit) => unitPower(setup, u.side, u.officer, training(u));
   const checkRout = (u: WarUnit) => {
     if (!u.out && u.troops <= u.start * WAR.routAt) { u.out = true; events.push({ kind: "rout", unit: u.key }); }
   };
@@ -156,9 +162,7 @@ export const resolveAuto: WarResolver = (setup, rand) => {
     const td = alive("def").filter(u => u.officer && stat(u).war >= WAR.duel.minWar);
     if (ta.length && td.length && rand() < WAR.duel.chance) {
       const a = ta[Math.floor(rand() * ta.length)], b = td[Math.floor(rand() * td.length)];
-      // 특기 「일기」 +10, 보물(청룡언월도 등) 더하기
-      const duelWar = (x: WarUnit) => stat(x).war + (hasSkill(x.officer, "duel") ? SK.duel : 0) + (itemOf(x.officer)?.duel ?? 0);
-      const sa = duelWar(a) + rand() * 30, sb = duelWar(b) + rand() * 30;
+      const sa = duelWar(a.officer) + rand() * 30, sb = duelWar(b.officer) + rand() * 30;
       const [win, lose] = sa >= sb ? [a, b] : [b, a];
       lose.troops = Math.floor(lose.troops * (1 - WAR.duel.loserLoss));
       const captured = rand() < WAR.duel.captureChance;

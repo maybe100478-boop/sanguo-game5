@@ -10,9 +10,12 @@ import { iga } from "../rules/josa";
 import { getState, setState } from "../store";
 import { chanceWord, pickOfficer, rand, showResult } from "./personnel";
 import { closePopup, el, openPopup } from "./popup";
+
+/** 전투 방식: 자동 전투 / 칸 지도에서 직접 지휘 */
+export type WarMode = "auto" | "grid";
 import { faceEl, toast } from "./portrait";
 
-export function showMilitary(city: CityId, onChange: () => void, onMarch: (setup: WarSetup) => void) {
+export function showMilitary(city: CityId, onChange: () => void, onMarch: (setup: WarSetup, mode: WarMode) => void) {
   const s = getState();
   const back = () => showMilitary(city, onChange, onMarch);
   const ready = readyOfficers(s, city);
@@ -73,7 +76,7 @@ export function showMilitary(city: CityId, onChange: () => void, onMarch: (setup
 }
 
 /** 출진 준비: 부대장(최대 5) · 보낼 병력 · 부대마다 작전 */
-function showMarch(from: CityId, target: CityId, onMarch: (setup: WarSetup) => void, back: () => void) {
+function showMarch(from: CityId, target: CityId, onMarch: (setup: WarSetup, mode: WarMode) => void, back: () => void) {
   const s = getState();
   const ready = readyOfficers(s, from).sort((a, b) => (OFFICERS[b].lead + OFFICERS[b].war) - (OFFICERS[a].lead + OFFICERS[a].war));
   const chosen = new Map<string, TacticId>(ready.slice(0, Math.min(3, MILITARY.maxUnits)).map(id => [id, OFFICERS[id].int >= 85 ? "fire" : "charge"]));
@@ -89,8 +92,12 @@ function showMarch(from: CityId, target: CityId, onMarch: (setup: WarSetup) => v
   const troopsText = el("b");
   troopsRow.append(el("span", "", "보낼 병력"), slider, troopsText);
   const summary = el("p", "muted");
-  const go = el("button", "btn gold", "출진!");
+  const go = el("button", "btn", "자동 전투");
   go.type = "button";
+  const lead = el("button", "btn gold", "직접 지휘 (칸 지도)");
+  lead.type = "button";
+  const goRow = el("div", "go-row");
+  goRow.append(go, lead);
 
   const total = () => Math.floor(s.cities[from].troops * rate);
   const units = () => {
@@ -130,11 +137,12 @@ function showMarch(from: CityId, target: CityId, onMarch: (setup: WarSetup) => v
     troopsText.textContent = `${total()}명 (부대마다 ${u.length ? u[0].troops : 0})`;
     const setup = makeWarSetup(getState(), from, target, u);
     summary.textContent = `들고 갈 식량 ${setup.food} · 상대 부대 ${setup.def.length}개 · 작전: 돌격(세게, 많이 다침) · 포위(병력 많을 때) · 화계(지력) · 수비(덜 다침)`;
-    go.disabled = !u.length || total() < 500;
+    go.disabled = lead.disabled = !u.length || total() < 500;
   };
   slider.addEventListener("input", () => { rate = Number(slider.value) / 100; draw(); });
-  go.addEventListener("click", () => { closePopup(); onMarch(makeWarSetup(getState(), from, target, units())); });
-  box.append(list, troopsRow, summary, go);
+  go.addEventListener("click", () => { closePopup(); onMarch(makeWarSetup(getState(), from, target, units()), "auto"); });
+  lead.addEventListener("click", () => { closePopup(); onMarch(makeWarSetup(getState(), from, target, units()), "grid"); });
+  box.append(list, troopsRow, summary, goRow);
   draw();
   openPopup(box, back);
 }
