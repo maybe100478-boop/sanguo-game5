@@ -7,7 +7,7 @@ import { PLOT, PLOT_EFFECT as E, PLOTS, type PlotId } from "../data/plots";
 import type { Outcome } from "./personnel";
 import type { Random } from "./random";
 import { eunneun, iga } from "./josa";
-import type { CityState, GameState, OfficerState } from "./state";
+import { peaceWith, type CityState, type GameState, type OfficerState } from "./state";
 
 const clamp = (p: number) => Math.max(PLOT.minChance, Math.min(PLOT.maxChance, p));
 const setCity = (s: GameState, c: CityId, patch: Partial<CityState>): GameState => ({ ...s, cities: { ...s.cities, [c]: { ...s.cities[c], ...patch } } });
@@ -15,7 +15,7 @@ const setOfficer = (s: GameState, id: string, patch: Partial<OfficerState>): Gam
 const between = (rand: Random, a: number, b: number) => a + rand() * (b - a);
 
 /** 계략을 걸 수 있는 곳: 길로 이어진 적 도시 */
-export const plotTargets = (s: GameState, from: CityId) => CITIES[from].roads.filter(c => s.cities[c].owner && s.cities[c].owner !== s.player);
+export const plotTargets = (s: GameState, from: CityId) => CITIES[from].roads.filter(c => s.cities[c].owner && s.cities[c].owner !== s.player && !peaceWith(s, s.cities[c].owner));
 
 /** 상대 도시를 지키는 머리 (가장 높은 지력) */
 export function defenseInt(s: GameState, city: CityId) {

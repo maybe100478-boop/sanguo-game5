@@ -6,7 +6,7 @@ import { OFFICER_IDS, OFFICERS } from "../data/officers";
 import { PERSONNEL as P } from "../data/personnel";
 import type { Random } from "./random";
 import { eulreul, iga } from "./josa";
-import type { GameState, OfficerState } from "./state";
+import { peaceWith, type GameState, type OfficerState } from "./state";
 
 export type Outcome = { state: GameState; ok: boolean; text: string; who?: string };
 
@@ -70,7 +70,7 @@ export function recruit(s: GameState, city: CityId, recruiter: string, target: s
 
 /** 이 도시와 길로 이어진 적 도시의 장수 (군주 본인은 빼 올 수 없다) */
 export function poachTargets(s: GameState, city: CityId) {
-  const near = CITIES[city].roads.filter(c => s.cities[c].owner && s.cities[c].owner !== s.player);
+  const near = CITIES[city].roads.filter(c => s.cities[c].owner && s.cities[c].owner !== s.player && !peaceWith(s, s.cities[c].owner));
   return OFFICER_IDS.filter(id => {
     const o = s.officers[id];
     return o.lord && o.lord !== s.player && near.includes(o.city) && LORDS[o.lord].officer !== id;

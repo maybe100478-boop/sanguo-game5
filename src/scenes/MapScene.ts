@@ -1,15 +1,17 @@
 import Phaser from "phaser";
 import { CITIES, type CityId } from "../data/cities";
-import { LORDS } from "../data/lords";
+import { LORDS, type LordId } from "../data/lords";
 import { OFFICERS } from "../data/officers";
 import { FONT, FONT_PLAIN, SCREEN, TOP_BAR } from "../data/screen";
 import { dateOf, endMonth, lordTotals, officersIn } from "../rules/state";
 import { canFullscreen, toggleFullscreen } from "../fullscreen";
 import { gameEnd, runAI, type AiResult } from "../rules/ai";
+import { atPeace, relationText } from "../rules/diplomacy";
 import { makeRandom, newSeed } from "../rules/random";
 import { getState, setState } from "../store";
 import { showOfficerList } from "../ui/officers";
 import { showPersonnel } from "../ui/personnel";
+import { showDiplomacy } from "../ui/diplomacy";
 import { showDomestic, showMove } from "../ui/domestic";
 import { showMilitary } from "../ui/military";
 import { showPlots } from "../ui/plots";
@@ -76,6 +78,11 @@ export class MapScene extends Phaser.Scene {
     // 다른 군주들이 움직이고 → 한 달이 지난다
     const ai = runAI(getState(), aiRand);
     setState(endMonth(ai.state));
+    for (const l of Object.keys(ai.state.diplomacy) as LordId[]) {
+      const was = ai.state.diplomacy[l], now = getState().diplomacy[l];
+      if (was.ally > 0 && now.ally === 0) ai.news.unshift(`${LORDS[l].name} 군과의 동맹이 끝났다.`);
+      else if (was.truce > 0 && now.truce === 0 && now.ally === 0) ai.news.unshift(`${LORDS[l].name} 군과의 휴전이 끝났다.`);
+    }
     const d = dateOf(getState().turn);
     const end = gameEnd(getState());
     if (end) { this.showEnd(end, ai); return; }
@@ -129,7 +136,7 @@ export class MapScene extends Phaser.Scene {
     const c = s.cities[id];
     this.sheet?.remove();
     const sheet = el("div", "sheet");
-    const ownerName = c.owner ? `${LORDS[c.owner].name} 군` : "주인 없는 땅";
+    const ownerName = c.owner ? `${LORDS[c.owner].name} 군${c.owner !== s.player && atPeace(s, c.owner) ? ` (${relationText(s, c.owner)})` : ""}` : "주인 없는 땅";
     const gov = c.governor;
     sheet.append(gov ? faceEl(gov, c.owner ? hex(LORDS[c.owner].color) : "#b8a888", true) : el("span", "face"));
     const info = el("div", "col");
@@ -162,6 +169,7 @@ export class MapScene extends Phaser.Scene {
         else if (name === "군사") showMilitary(id, after, setup => this.scene.start("war", { setup }));
         else if (name === "내정") showDomestic(id, after);
         else if (name === "이동") showMove(id, after);
+        else if (name === "외교") showDiplomacy(id, after);
         else toast(`「${name}」 명령은 다음 단계에서 만든다`);
       });
       cmds.append(b);

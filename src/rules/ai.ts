@@ -13,7 +13,7 @@ import { draft, canDraft, train } from "./military";
 import { canReward, foundIn, hiddenIn, poach, poachChance, poachTargets, readyOfficers, recruit, reward, search } from "./personnel";
 import { canPlot, plotOfficers, runPlot } from "./plots";
 import type { Random } from "./random";
-import { aliveLords, citiesOf, type GameState } from "./state";
+import { aliveLords, citiesOf, newRelations, peaceWith, type GameState } from "./state";
 import { applyWar, canMarch, makeWarSetup, prisonersOf, recruitPrisoner, releasePrisoner, resolveAuto, warTargets, type WarReport, type WarSetup } from "./war";
 
 /** 플레이어가 알아야 할 전쟁 (플레이어 도시가 공격받았을 때) */
@@ -24,7 +24,10 @@ export type AiResult = { state: GameState; news: string[]; wars: AiWar[] };
 /** 한 군주의 한 달 */
 export function aiLordMonth(s0: GameState, lord: LordId, rand: Random): AiResult {
   const player = s0.player;
-  let s: GameState = { ...s0, player: lord };
+  // 그 군주 자리에 앉는다. 외교는 그 군주 쪽에서 본 관계로 (플레이어와의 관계만 있다)
+  const view = newRelations();
+  view[player] = s0.diplomacy[lord];
+  let s: GameState = { ...s0, player: lord, diplomacy: view };
   const news: string[] = [], wars: AiWar[] = [];
   const P = PERSONALITY[lord];
   const name = LORDS[lord].name;
@@ -78,7 +81,7 @@ export function aiLordMonth(s0: GameState, lord: LordId, rand: Random): AiResult
       }
       if (hiddenIn(s, city).length && o.int + o.cha >= 120 && rand() < 0.5) { s = search(s, city, id, rand).state; continue; }
       // 계략 (이웃 적, 특히 플레이어)
-      const enemies = CITIES[city].roads.filter(t => s.cities[t].owner && s.cities[t].owner !== lord);
+      const enemies = CITIES[city].roads.filter(t => s.cities[t].owner && s.cities[t].owner !== lord && !peaceWith(s, s.cities[t].owner));
       if (enemies.length && o.int >= 75 && canPlot(s, city) && rand() < P.plotChance) {
         const target = enemies.find(t => s.cities[t].owner === player) ?? enemies[0];
         const victims = plotOfficers(s, target).filter(v => s.officers[v].loyalty < 90);
@@ -112,7 +115,7 @@ export function aiLordMonth(s0: GameState, lord: LordId, rand: Random): AiResult
     s = r.ok ? r.state : releasePrisoner(s, id);
     if (r.ok) news.push(`${name} 군이 포로 ${eulreul(OFFICERS[id].name)} 등용했다.`);
   }
-  return { state: { ...s, player }, news, wars };
+  return { state: { ...s, player, diplomacy: s0.diplomacy }, news, wars };
 }
 
 /** 모든 컴퓨터 군주의 한 달 (플레이어 빼고, 살아 있는 군주만) */

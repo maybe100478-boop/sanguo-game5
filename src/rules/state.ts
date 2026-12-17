@@ -47,7 +47,17 @@ export type GameState = {
   player: LordId;
   cities: Record<CityId, CityState>;
   officers: Record<string, OfficerState>;
+  /** 플레이어와 다른 군주의 관계 (신뢰, 동맹·휴전 남은 달) */
+  diplomacy: Record<LordId, Relation>;
 };
+
+export type Relation = { trust: number; ally: number; truce: number };
+/** 지금 행동하는 군주(s.player)와 owner 가 동맹·휴전 사이인가 */
+export const peaceWith = (s: GameState, owner: LordId | null) =>
+  !!owner && owner !== s.player && (s.diplomacy[owner].ally > 0 || s.diplomacy[owner].truce > 0);
+
+export const newRelations = (): Record<LordId, Relation> =>
+  Object.fromEntries(LORD_IDS.map(l => [l, { trust: 30, ally: 0, truce: 0 }])) as Record<LordId, Relation>;
 
 /** 도시에서 태수 고르기: 군주가 있으면 군주, 없으면 능력 합이 가장 높은 장수 */
 export function pickGovernor(officers: Record<string, OfficerState>, city: CityId, lord: LordId): string | null {
@@ -68,7 +78,7 @@ export function newGame(player: LordId, now: number): GameState {
     const lord = owner(c);
     return [c, { ...st, owner: lord, governor: lord ? pickGovernor(officers, c, lord) : null, training: lord ? 40 : 20, alert: 0, confused: 0 }];
   })) as Record<CityId, CityState>;
-  return { createdAt: now, turn: 0, player, cities, officers };
+  return { createdAt: now, turn: 0, player, cities, officers, diplomacy: newRelations() };
 }
 
 /** 턴 → 날짜 */
@@ -99,7 +109,9 @@ export function endMonth(s: GameState): GameState {
   const cities = Object.fromEntries(CITY_IDS.map(id => [id, cityMonth(s.cities[id], month)])) as Record<CityId, CityState>;
   // 새 달: 모든 장수가 다시 움직일 수 있다
   const officers = Object.fromEntries(Object.entries(s.officers).map(([id, o]) => [id, o.acted ? { ...o, acted: false } : o]));
-  return { ...s, turn: s.turn + 1, cities, officers };
+  // 동맹·휴전은 한 달씩 줄어든다
+  const diplomacy = Object.fromEntries(Object.entries(s.diplomacy).map(([l, r]) => [l, { ...r, ally: Math.max(0, r.ally - 1), truce: Math.max(0, r.truce - 1) }])) as GameState["diplomacy"];
+  return { ...s, turn: s.turn + 1, cities, officers, diplomacy };
 }
 
 /* ---------- 조회 ---------- */

@@ -8,7 +8,7 @@ import { OFFICER_IDS, OFFICERS } from "../data/officers";
 import { MILITARY, TACTICS, WAR, type TacticId } from "../data/war";
 import { eulreul, iga } from "./josa";
 import type { Random } from "./random";
-import { citiesOf, pickGovernor, type GameState } from "./state";
+import { citiesOf, peaceWith, pickGovernor, type GameState } from "./state";
 
 /* ---------- 1) 준비 ---------- */
 
@@ -38,7 +38,8 @@ export type WarSetup = {
 };
 
 /** 출진할 수 있는 곳: 길로 이어진, 내 것이 아닌 도시 */
-export const warTargets = (s: GameState, from: CityId) => CITIES[from].roads.filter(c => s.cities[c].owner !== s.player);
+/** 출진할 수 있는 곳: 길로 이어진, 내 것이 아니고 동맹·휴전 상대가 아닌 도시 */
+export const warTargets = (s: GameState, from: CityId) => CITIES[from].roads.filter(c => s.cities[c].owner !== s.player && !peaceWith(s, s.cities[c].owner));
 
 /** 출진 가능? 혼란 중이면 못 나간다 */
 export function canMarch(s: GameState, from: CityId): string | null {
