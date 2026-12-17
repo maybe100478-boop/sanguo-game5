@@ -36,8 +36,9 @@ export class SelectScene extends Phaser.Scene {
     for (const [id, v] of this.views) v.ring.setVisible(LORDS[lord].cities.includes(id));
     this.sheet?.remove();
     const L = LORDS[lord];
-    const sheet = el("div", "sheet");
-    const lords = el("div", "lords");
+    // 오른쪽 판: 군주 다섯 (얼굴) · 고른 군주 설명 · 거병
+    const sheet = el("div", "side");
+    const lords = el("div", "lord-grid");
     for (const id of LORD_IDS) {
       const b = el("button", id === lord ? "lord on" : "lord");
       b.type = "button";
@@ -46,19 +47,14 @@ export class SelectScene extends Phaser.Scene {
       b.addEventListener("click", () => this.pick(id));
       lords.append(b);
     }
-    const info = el("div", "col grow");
     const h = el("h3");
     const flag = el("span", "flag"); flag.style.setProperty("--lord", hex(L.color));
     h.append(flag, `${L.name} 군`);
     const people = Object.values(OFFICERS).filter(o => o.lord === lord).map(o => o.name);
-    info.append(h, el("p", "", L.desc), el("p", "muted", `도시 ${L.cities.map(c => CITIES[c].name).join(", ")} · 장수 ${people.join(", ")}`));
-    const go = el("button", "btn gold", "이 군주로 거병");
+    const go = el("button", "cmd", "이 군주로 거병");
     go.type = "button";
     go.addEventListener("click", () => { void enterFullscreen(); startGame(lord); this.scene.start("map"); });
-    const side = el("div", "col");
-    side.style.justifyContent = "center";
-    side.append(go);
-    sheet.append(lords, info, side);
+    sheet.append(lords, h, el("p", "", L.desc), el("p", "muted", `도시 ${L.cities.map(c => CITIES[c].name).join(", ")} · 장수 ${people.length}명`), go);
     document.getElementById("ui")!.append(sheet);
     this.sheet = sheet;
   }

@@ -2,7 +2,7 @@
 import Phaser from "phaser";
 import { CITIES, CITY_IDS, type CityId } from "../data/cities";
 import { LORDS, type LordId } from "../data/lords";
-import { FONT, mapY } from "../data/screen";
+import { FONT, mapX, mapY } from "../data/screen";
 import { onTap } from "./button";
 import { drawCity } from "./mapArt";
 
@@ -11,7 +11,7 @@ export type CityView = { g: Phaser.GameObjects.Graphics; label: Phaser.GameObjec
 export function makeCities(scene: Phaser.Scene, onPick: (c: CityId) => void): Map<CityId, CityView> {
   const views = new Map<CityId, CityView>();
   for (const id of CITY_IDS) {
-    const c = { ...CITIES[id], y: mapY(CITIES[id].y) };
+    const c = { ...CITIES[id], x: mapX(CITIES[id].x), y: mapY(CITIES[id].y) };
     const ring = scene.add.circle(c.x, c.y, 34).setStrokeStyle(4, 0xffe080).setVisible(false).setDepth(4);
     scene.tweens.add({ targets: ring, scale: 1.25, alpha: 0.3, duration: 700, yoyo: true, repeat: -1 });
     const g = scene.add.graphics({ x: c.x, y: c.y }).setDepth(5);

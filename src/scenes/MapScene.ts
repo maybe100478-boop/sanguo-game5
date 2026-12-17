@@ -23,10 +23,10 @@ import { drawMap } from "./mapArt";
 
 const aiRand = makeRandom(newSeed());
 const hex = (n: number) => `#${n.toString(16).padStart(6, "0")}`;
-/** 명령 분야 (다음 단계부터 하나씩 채운다) */
-const COMMANDS = ["내정", "군사", "인사", "계략", "외교", "이동"];
+/** 명령 6가지와 아이콘 한자 */
+const COMMANDS = [["내정", "政"], ["군사", "軍"], ["인사", "人"], ["계략", "計"], ["외교", "外"], ["이동", "移"]] as const;
 
-/** 천하 지도: 도시를 누르면 아래에 도시 정보, 위에는 날짜·세력 합계·다음 달 */
+/** 천하 지도: 도시를 누르면 오른쪽 판에 도시 정보·명령, 위에는 날짜·세력 합계·다음 달 */
 export class MapScene extends Phaser.Scene {
   private views = new Map<CityId, CityView>();
   private top!: Phaser.GameObjects.Text;
@@ -68,7 +68,7 @@ export class MapScene extends Phaser.Scene {
     const d = dateOf(s.turn);
     this.dateText.setText(`${d.text} · ${d.season}`);
     const t = lordTotals(s, s.player);
-    this.top.setText(`도시 ${t.cities} · 장수 ${t.officers} · 금 ${t.gold} · 식량 ${t.food} · 병력 ${t.troops}`);
+    this.top.setText(`도시 ${t.cities}   금 ${t.gold}   병력 ${t.troops}`);
     paintCities(this.views, c => s.cities[c].owner);
     for (const [id, v] of this.views) v.ring.setVisible(id === this.selected);
   }
@@ -135,33 +135,44 @@ export class MapScene extends Phaser.Scene {
     const s = getState();
     const c = s.cities[id];
     this.sheet?.remove();
-    const sheet = el("div", "sheet");
-    const ownerName = c.owner ? `${LORDS[c.owner].name} 군${c.owner !== s.player && atPeace(s, c.owner) ? ` (${relationText(s, c.owner)})` : ""}` : "주인 없는 땅";
+    const side = el("div", "side");
+    // 머리: 태수 얼굴(누르면 카드) · 도시 이름 · 주인
+    const head = el("div", "head");
     const gov = c.governor;
-    sheet.append(gov ? faceEl(gov, c.owner ? hex(LORDS[c.owner].color) : "#b8a888", true) : el("span", "face"));
-    const info = el("div", "col");
+    head.append(gov ? faceEl(gov, c.owner ? hex(LORDS[c.owner].color) : "#b8a888", true) : el("span", "face"));
+    const title = el("div", "col");
     const h = el("h3");
     if (c.owner) { const f = el("span", "flag"); f.style.setProperty("--lord", hex(LORDS[c.owner].color)); h.append(f); }
     h.append(CITIES[id].name);
+    const ownerName = c.owner ? `${LORDS[c.owner].name} 군${c.owner !== s.player && atPeace(s, c.owner) ? ` · ${relationText(s, c.owner)}` : ""}` : "주인 없는 땅";
     const tags = [c.alert ? `경계 ${c.alert}달` : "", c.confused ? `혼란 ${c.confused}달` : ""].filter(Boolean).join(" · ");
-    info.append(h, el("p", "muted", `${ownerName}${gov ? ` · 태수 ${OFFICERS[gov].name}` : ""}${tags ? ` · ${tags}` : ""}`));
+    title.append(h, el("span", "muted", ownerName), el("span", "muted", [gov ? `태수 ${OFFICERS[gov].name}` : "", tags].filter(Boolean).join(" · ")));
+    head.append(title);
+    // 꼭 필요한 숫자만: 병력 · 금 · 민심
+    const stats = el("div", "stats");
+    for (const [k, v] of [["병력", c.troops], ["금", c.gold], ["민심", c.heart]] as const) {
+      const d = el("div"); d.append(el("span", "", k), el("b", "", String(v))); stats.append(d);
+    }
+    // 나머지는 「자세히」
+    const more = el("button", "more", "자세히 ▾");
+    more.type = "button";
+    const detail = el("div", "detail");
+    detail.hidden = true;
+    for (const [k, v] of [["식량", c.food], ["인구", `${c.people}만`], ["농업", c.farm], ["상업", c.trade], ["성벽", c.wall], ["훈련", c.training]] as const) detail.append(el("span", "", k), el("b", "", String(v)));
+    more.addEventListener("click", () => { detail.hidden = !detail.hidden; more.textContent = detail.hidden ? "자세히 ▾" : "접기 ▴"; });
     const here = officersIn(s, id);
-    const list = el("button", "btn", `장수 ${here.length}명`);
+    const list = el("button", "btn wide", `장수 ${here.length}명 보기`);
     list.type = "button";
     list.disabled = here.length === 0;
     list.addEventListener("click", () => showOfficerList(s, `${CITIES[id].name}의 장수`, here));
-    info.append(list);
-    const grid = el("div", "grid grow");
-    const stat = (k: string, v: string | number) => grid.append(el("span", "", k), el("b", "", String(v)));
-    stat("금", c.gold); stat("식량", c.food); stat("인구", `${c.people}만`); stat("민심", c.heart);
-    stat("농업", c.farm); stat("상업", c.trade); stat("성벽", c.wall); stat("병력", c.troops);
-    stat("훈련", c.training);
-    const cmds = el("div", "cmds");
+    // 명령 6개 (크게)
+    const cmds = el("div", "cmds2");
     const mine = c.owner === s.player;
-    for (const name of COMMANDS) {
-      const b = el("button", "btn", name);
+    for (const [name, mark] of COMMANDS) {
+      const b = el("button", "cmd");
       b.type = "button";
       b.disabled = !mine;
+      b.append(el("i", "", mark), name);
       b.addEventListener("click", () => {
         const after = () => { this.refresh(); this.select(id); };
         if (name === "인사") showPersonnel(id, after);
@@ -170,12 +181,12 @@ export class MapScene extends Phaser.Scene {
         else if (name === "내정") showDomestic(id, after);
         else if (name === "이동") showMove(id, after);
         else if (name === "외교") showDiplomacy(id, after);
-        else toast(`「${name}」 명령은 다음 단계에서 만든다`);
       });
       cmds.append(b);
     }
-    sheet.append(info, grid, cmds);
-    document.getElementById("ui")!.append(sheet);
-    this.sheet = sheet;
+    if (!mine) cmds.title = "내 도시에서만 명령할 수 있다";
+    side.append(head, stats, more, detail, list, cmds);
+    document.getElementById("ui")!.append(side);
+    this.sheet = side;
   }
 }

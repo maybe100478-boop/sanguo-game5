@@ -1,11 +1,11 @@
 // 천하 지도 그림 (코드로 그린 임시 그림): 양피지 땅, 바다, 황하·장강, 서쪽 산, 도시 사이 길.
 import Phaser from "phaser";
 import { CITIES, CITY_IDS } from "../data/cities";
-import { mapY, SCREEN, TOP_BAR } from "../data/screen";
+import { mapX, mapY, SCREEN, TOP_BAR } from "../data/screen";
 
 const C = { land: 0xe6d6b0, landDark: 0xd4c090, sea: 0x5a7a8a, seaDeep: 0x48687a, river: 0x6a8ea0, mountain: 0xa89470, road: 0x8a6a40, ink: 0x3a2a1a };
 
-const smooth = (pts: number[][]) => new Phaser.Curves.Spline(pts.map(([x, y]) => new Phaser.Math.Vector2(x, mapY(y)))).getPoints(80);
+const smooth = (pts: number[][]) => new Phaser.Curves.Spline(pts.map(([x, y]) => new Phaser.Math.Vector2(mapX(x), mapY(y)))).getPoints(80);
 
 export function drawMap(scene: Phaser.Scene) {
   const g = scene.add.graphics().setDepth(-10);
@@ -17,12 +17,12 @@ export function drawMap(scene: Phaser.Scene) {
   for (let i = 0; i < 160; i++) g.fillStyle(C.landDark, 0.35).fillCircle(rnd() * width, TOP_BAR + rnd() * (height - TOP_BAR), 10 + rnd() * 40);
   // 바다 (동쪽, 발해만)
   const coast = [[1280, 56], [1150, 56], [1090, 150], [1020, 175], [990, 215], [1050, 260], [1090, 300], [1125, 400], [1115, 500], [1150, 590], [1110, 660], [1090, 720], [1280, 720]];
-  const coastPts = coast.map(([x, y]) => new Phaser.Math.Vector2(x, y >= 720 ? 720 : mapY(y)));
+  const coastPts = coast.map(([x, y]) => new Phaser.Math.Vector2(x >= 1280 ? 1280 : mapX(x), y >= 720 ? 720 : y <= 56 ? 56 : mapY(y)));
   g.fillStyle(C.sea).fillPoints(coastPts, true);
   g.lineStyle(4, C.seaDeep, 0.6).strokePoints(coastPts.slice(1, -1));
   // 서쪽 산
   for (let i = 0; i < 46; i++) {
-    const x = 20 + rnd() * 330, y = mapY(TOP_BAR + 40 + rnd() * 600), s = 12 + rnd() * 14;
+    const x = mapX(270 + rnd() * 120) - 60 + rnd() * 40, y = mapY(TOP_BAR + 40 + rnd() * 600), s = 12 + rnd() * 14;
     g.fillStyle(C.mountain).fillTriangle(x - s, y + s * 0.7, x + s, y + s * 0.7, x, y - s * 0.8);
     g.fillStyle(0xf4ecd8, 0.7).fillTriangle(x - s * 0.3, y - s * 0.3, x + s * 0.3, y - s * 0.3, x, y - s * 0.8);
   }
@@ -39,7 +39,7 @@ export function drawMap(scene: Phaser.Scene) {
     const key = [a, b].sort().join("-");
     if (done.has(key)) continue;
     done.add(key);
-    const A = { x: CITIES[a].x, y: mapY(CITIES[a].y) }, B = { x: CITIES[b].x, y: mapY(CITIES[b].y) };
+    const A = { x: mapX(CITIES[a].x), y: mapY(CITIES[a].y) }, B = { x: mapX(CITIES[b].x), y: mapY(CITIES[b].y) };
     const len = Math.hypot(B.x - A.x, B.y - A.y), n = Math.floor(len / 14);
     for (let i = 0; i < n; i += 2) {
       const t1 = i / n, t2 = Math.min(1, (i + 1) / n);

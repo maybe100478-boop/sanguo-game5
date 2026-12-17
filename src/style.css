@@ -111,3 +111,47 @@ html, body { margin: 0; height: 100%; background: #0e0b08; color: #f1e4c8; overf
 
 .result p { margin: 0.15em 0; }
 .result .btn { margin-top: 0.4em; }
+
+/* ---------- 오른쪽 도시 판 (지도 오른쪽) ---------- */
+.side {
+  position: fixed;
+  left: calc((100vw - var(--gw)) / 2 + var(--gw) * 920 / 1280);
+  top: calc((100dvh - var(--gh)) / 2 + var(--gh) * 66 / 720);
+  width: calc(var(--gw) * 350 / 1280);
+  bottom: calc((100dvh - var(--gh)) / 2 + var(--gh) * 8 / 720);
+  display: flex; flex-direction: column; gap: calc(var(--u) * 0.9);
+  padding: calc(var(--u) * 1.1); font-size: calc(var(--u) * 1.75); line-height: 1.35;
+  background: linear-gradient(#2a2016f5, #1c150ef5); border: calc(var(--u) * 0.25) solid #8a6a3a; border-radius: calc(var(--u) * 0.8);
+  overflow-y: auto;
+}
+.side .head { display: flex; align-items: center; gap: 0.6em; }
+.side .face { width: calc(var(--u) * 7.5); height: calc(var(--u) * 7.5); }
+.side h3 { margin: 0; font-family: "Noto Serif KR", "Batang", serif; color: #f3d98f; font-size: 1.6em; line-height: 1.1; }
+.side .muted { color: #b8a684; font-size: 0.85em; }
+.side .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3em; text-align: center; }
+.side .stats div { background: #120f0b; border-radius: 0.4em; padding: 0.25em 0; }
+.side .stats span { display: block; color: #b8a684; font-size: 0.75em; }
+.side .stats b { font-size: 1.15em; font-variant-numeric: tabular-nums; }
+.side .more { font: inherit; font-size: 0.8em; color: #c9b994; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; align-self: flex-start; }
+.side .detail { display: grid; grid-template-columns: auto auto auto auto; gap: 0.1em 0.8em; font-size: 0.85em; color: #c9b994; }
+.side .detail b { color: #f1e4c8; }
+/* 큰 명령 버튼: 한자 + 이름 */
+.side .cmds2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45em; margin-top: auto; }
+.cmd {
+  font: inherit; color: #f1e4c8; display: flex; align-items: center; justify-content: center; gap: 0.35em;
+  min-height: calc(var(--u) * 6.2); padding: 0.2em; font-size: 1.05em; font-weight: 700;
+  background: linear-gradient(#5a3420, #3e2214); border: 0.14em solid #c99a4a; border-radius: 0.5em; cursor: pointer;
+}
+.cmd i { font-style: normal; font-family: "Noto Serif KR", "Batang", serif; font-size: 1.35em; color: #f3d98f; }
+.cmd:hover:not(:disabled) { background: linear-gradient(#6e4228, #4a2a18); }
+.cmd:disabled { opacity: 0.4; cursor: default; }
+.side .btn.wide { width: 100%; min-height: 2.4em; }
+/* 명령 창 안 버튼도 크게 */
+.menu-item { min-height: 3.8em; padding: 0.8em 1em; }
+.btn { min-height: 2.3em; padding: 0.4em 1em; }
+.table td, .table th { padding: 0.45em 0.8em; }
+.lord-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35em; }
+.side .lord { min-width: 0; padding: 0.3em 0.2em; }
+.side .lord .face { width: calc(var(--u) * 5.4); height: calc(var(--u) * 5.4); }
+.side p { margin: 0; }
+.side > .cmd { margin-top: auto; }
