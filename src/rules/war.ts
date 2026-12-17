@@ -5,6 +5,7 @@
 import { CITIES, type CityId } from "../data/cities";
 import { LORDS, type LordId } from "../data/lords";
 import { OFFICER_IDS, OFFICERS } from "../data/officers";
+import { hasSkill, itemOf, SKILL_EFFECT as SK } from "../data/profiles";
 import { MILITARY, TACTICS, WAR, type TacticId } from "../data/war";
 import { eulreul, iga } from "./josa";
 import type { Random } from "./random";
@@ -133,7 +134,7 @@ export const resolveAuto: WarResolver = (setup, rand) => {
     const o = stat(u);
     let p = (1 - WAR.leadWeight + (o.lead / 100) * WAR.leadWeight) * (1 - WAR.trainWeight + (training(u) / 100) * WAR.trainWeight) * (0.8 + o.war / 500);
     if (u.side === "def" && setup.confused) p *= WAR.confusedPower;
-    return p;
+    return p * (1 + (itemOf(u.officer)?.power ?? 0)); // 보물 (적토마 등)
   };
   const checkRout = (u: WarUnit) => {
     if (!u.out && u.troops <= u.start * WAR.routAt) { u.out = true; events.push({ kind: "rout", unit: u.key }); }
@@ -155,7 +156,9 @@ export const resolveAuto: WarResolver = (setup, rand) => {
     const td = alive("def").filter(u => u.officer && stat(u).war >= WAR.duel.minWar);
     if (ta.length && td.length && rand() < WAR.duel.chance) {
       const a = ta[Math.floor(rand() * ta.length)], b = td[Math.floor(rand() * td.length)];
-      const sa = stat(a).war + rand() * 30, sb = stat(b).war + rand() * 30;
+      // 특기 「일기」 +10, 보물(청룡언월도 등) 더하기
+      const duelWar = (x: WarUnit) => stat(x).war + (hasSkill(x.officer, "duel") ? SK.duel : 0) + (itemOf(x.officer)?.duel ?? 0);
+      const sa = duelWar(a) + rand() * 30, sb = duelWar(b) + rand() * 30;
       const [win, lose] = sa >= sb ? [a, b] : [b, a];
       lose.troops = Math.floor(lose.troops * (1 - WAR.duel.loserLoss));
       const captured = rand() < WAR.duel.captureChance;
@@ -172,7 +175,8 @@ export const resolveAuto: WarResolver = (setup, rand) => {
       const t = TACTICS[u.tactic];
       if (u.tactic === "fire") {
         const chance = WAR.fire.base + (stat(u).int - stat(target).int) * WAR.fire.perInt;
-        if (rand() < Math.max(0.05, chance) * 0.5) {
+        const fireMul = (hasSkill(u.officer, "fire") ? SK.fireMul : 1) + (itemOf(u.officer)?.fire ?? 0); // 특기 「화공」, 백우선
+        if (rand() < Math.max(0.05, chance) * 0.5 * fireMul) {
           const ok = rand() < 0.5 + (stat(u).int - stat(target).int) * 0.01;
           const dmg = Math.round(stat(u).int * WAR.fire.perIntDamage * (0.8 + rand() * 0.4));
           if (ok) { target.troops = Math.max(0, target.troops - dmg); events.push({ kind: "fire", from: u.key, to: target.key, damage: dmg, troops: target.troops, ok }); checkRout(target); }
@@ -180,9 +184,9 @@ export const resolveAuto: WarResolver = (setup, rand) => {
           continue;
         }
       }
-      let dealt = t.dealt;
+      let dealt = t.dealt + (u.tactic === "charge" && hasSkill(u.officer, "charge") ? SK.charge : 0); // 특기 「돌격」
       if (u.tactic === "encircle") dealt += Math.min(WAR.encircleMax, Math.max(0, total(u.side) / Math.max(1, total(target.side)) - 1) * 0.3);
-      let taken = TACTICS[target.tactic].taken;
+      let taken = TACTICS[target.tactic].taken * (target.tactic === "defend" && hasSkill(target.officer, "wall") ? 1 - SK.wall : 1); // 특기 「철벽」
       if (target.side === "def") taken *= 1 - setup.wall * WAR.wallReduce;
       const dmg = Math.max(1, Math.round(u.troops * WAR.hitRate * power(u) * dealt * taken * (0.85 + rand() * 0.3)));
       target.troops = Math.max(0, target.troops - dmg);

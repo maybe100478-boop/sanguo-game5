@@ -1,6 +1,7 @@
 // 군사 명령 (순수 규칙): 징병, 훈련. 출진·전투는 war.ts
 import type { CityId } from "../data/cities";
 import { OFFICERS } from "../data/officers";
+import { hasSkill, SKILL_EFFECT as SK } from "../data/profiles";
 import { MILITARY as M } from "../data/war";
 import { iga } from "./josa";
 import type { Outcome } from "./personnel";
@@ -24,7 +25,11 @@ export function draft(s: GameState, city: CityId, officer: string, amount: numbe
   return { state, ok: true, who: officer, text: `${iga(OFFICERS[officer].name)} 병사 ${amount}명을 모았다. (금 −${draftCost(amount)}, 민심 ${heart})` };
 }
 
-export const trainGain = (officer: string) => M.train.base + Math.floor(OFFICERS[officer].lead / M.train.perLead);
+/** 훈련 오름: 특기 「연병」이면 +50% */
+export const trainGain = (officer: string) => {
+  const g = M.train.base + Math.floor(OFFICERS[officer].lead / M.train.perLead);
+  return hasSkill(officer, "drill") ? Math.floor(g * SK.dev) : g;
+};
 
 /** 훈련: 통솔이 높을수록 많이 오른다 */
 export function train(s: GameState, city: CityId, officer: string): Outcome {

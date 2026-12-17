@@ -4,6 +4,7 @@ import { CITIES, type CityId } from "../data/cities";
 import { LORDS } from "../data/lords";
 import { OFFICER_IDS, OFFICERS } from "../data/officers";
 import { PERSONNEL as P } from "../data/personnel";
+import { hasSkill, SKILL_EFFECT as SK } from "../data/profiles";
 import type { Random } from "./random";
 import { eulreul, iga } from "./josa";
 import { peaceWith, type GameState, type OfficerState } from "./state";
@@ -53,7 +54,7 @@ export function search(s: GameState, city: CityId, searcher: string, rand: Rando
 export function recruitChance(s: GameState, recruiter: string, target: string) {
   const lordCha = OFFICERS[LORDS[s.player].officer].cha;
   const bond = OFFICERS[target].bond === s.player ? P.recruit.bond : 0;
-  return clamp(P.recruit.base + OFFICERS[recruiter].cha * P.recruit.perCha + lordCha * P.recruit.perLordCha + bond);
+  return clamp(P.recruit.base + OFFICERS[recruiter].cha * P.recruit.perCha + lordCha * P.recruit.perLordCha + bond + (hasSkill(recruiter, "virtue") ? SK.virtue : 0));
 }
 
 export function recruit(s: GameState, city: CityId, recruiter: string, target: string, rand: Random): Outcome {
@@ -80,7 +81,8 @@ export function poachTargets(s: GameState, city: CityId) {
 export function poachChance(s: GameState, recruiter: string, target: string) {
   const t = OFFICERS[target], st = s.officers[target];
   const bond = t.bond === s.player ? P.poach.bond : 0;
-  return clamp(P.poach.base + OFFICERS[recruiter].cha * P.poach.perCha - st.loyalty * P.poach.perLoyalty - t.duty * P.poach.perDuty + bond + P.poach.giftBonus);
+  return clamp(P.poach.base + OFFICERS[recruiter].cha * P.poach.perCha - st.loyalty * P.poach.perLoyalty - t.duty * P.poach.perDuty + bond + P.poach.giftBonus
+    + (hasSkill(recruiter, "virtue") ? SK.virtue : 0)); // 특기 「인덕」
 }
 
 export const canPoach = (s: GameState, city: CityId) => s.cities[city].gold >= P.poach.gift;

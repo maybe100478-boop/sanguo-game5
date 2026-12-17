@@ -2,13 +2,17 @@
 import { CITIES, type CityId } from "../data/cities";
 import { DOMESTIC, type DomesticId } from "../data/domestic";
 import { OFFICERS } from "../data/officers";
+import { hasSkill, SKILL_EFFECT as SK } from "../data/profiles";
 import { eulreul, iga } from "./josa";
 import type { Outcome } from "./personnel";
 import { pickGovernor, type CityState, type GameState } from "./state";
 
 export const domesticGain = (cmd: DomesticId, officer: string) => {
   const d = DOMESTIC[cmd];
-  return d.base + Math.floor(OFFICERS[officer][d.stat] / d.per);
+  const gain = d.base + Math.floor(OFFICERS[officer][d.stat] / d.per);
+  // 특기 「농정」(개간·상업), 「축성」(성벽) +50%
+  const boost = ((cmd === "farm" || cmd === "trade") && hasSkill(officer, "farm")) || (cmd === "wall" && hasSkill(officer, "build"));
+  return boost ? Math.floor(gain * SK.dev) : gain;
 };
 
 /** 할 수 있나: 금·식량이 있고 아직 최고가 아니어야 */

@@ -4,6 +4,7 @@ import { CITIES, type CityId } from "../data/cities";
 import { LORDS } from "../data/lords";
 import { OFFICER_IDS, OFFICERS } from "../data/officers";
 import { PLOT, PLOT_EFFECT as E, PLOTS, type PlotId } from "../data/plots";
+import { hasSkill, SKILL_EFFECT as SK } from "../data/profiles";
 import type { Outcome } from "./personnel";
 import type { Random } from "./random";
 import { eunneun, iga } from "./josa";
@@ -20,7 +21,8 @@ export const plotTargets = (s: GameState, from: CityId) => CITIES[from].roads.fi
 /** 상대 도시를 지키는 머리 (가장 높은 지력) */
 export function defenseInt(s: GameState, city: CityId) {
   const owner = s.cities[city].owner;
-  const ints = OFFICER_IDS.filter(id => s.officers[id].lord === owner && s.officers[id].city === city).map(id => OFFICERS[id].int);
+  // 특기 「간파」 장수는 지력 +10으로 막는다
+  const ints = OFFICER_IDS.filter(id => s.officers[id].lord === owner && s.officers[id].city === city).map(id => OFFICERS[id].int + (hasSkill(id, "insight") ? SK.insight : 0));
   return ints.length ? Math.max(...ints) : PLOT.emptyInt;
 }
 
@@ -31,7 +33,8 @@ export const plotOfficers = (s: GameState, city: CityId) => OFFICER_IDS.filter(i
 });
 
 export function plotChance(s: GameState, plot: PlotId, agent: string, city: CityId, target?: string) {
-  let p = PLOTS[plot].base + (OFFICERS[agent].int - defenseInt(s, city)) * PLOT.perInt - (s.cities[city].alert > 0 ? PLOT.alertPenalty : 0);
+  let p = PLOTS[plot].base + (OFFICERS[agent].int - defenseInt(s, city)) * PLOT.perInt - (s.cities[city].alert > 0 ? PLOT.alertPenalty : 0)
+    + (hasSkill(agent, "plot") ? SK.plot : 0); // 특기 「신산」
   if (plot === "betray" && target) p -= s.officers[target].loyalty * E.betray.perLoyalty + OFFICERS[target].duty * E.betray.perDuty - 0.3;
   if (plot === "betray" && target && OFFICERS[target].bond === s.player) p += 0.2;
   return clamp(p);

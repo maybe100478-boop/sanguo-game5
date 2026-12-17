@@ -2,6 +2,7 @@
 import { PERSONALITY } from "../data/ai";
 import type { CityId } from "../data/cities";
 import { DIPLO as D } from "../data/diplomacy";
+import { hasSkill, SKILL_EFFECT as SK } from "../data/profiles";
 import { LORDS, type LordId } from "../data/lords";
 import { OFFICERS } from "../data/officers";
 import { eulreul, iga } from "./josa";
@@ -26,6 +27,7 @@ export function pactChance(s: GameState, kind: "truce" | "ally", envoy: string, 
   let p = D[kind].base + OFFICERS[envoy].cha * D.perCha + s.diplomacy[lord].trust * D.perTrust;
   p -= Math.max(0, theirs / mine - 1) * D.strongerPenalty;
   if (kind === "ally" && PERSONALITY[lord].attackRatio < 1.5) p -= D.aggressivePenalty;
+  if (hasSkill(envoy, "virtue")) p += SK.virtue; // 특기 「인덕」
   return clamp(p);
 }
 

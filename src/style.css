@@ -63,7 +63,7 @@ html, body { margin: 0; height: 100%; background: #0e0b08; color: #f1e4c8; overf
 .table tr.click:hover td { background: #33281c; }
 .ocard { display: grid; grid-template-columns: auto minmax(16em, 1fr); gap: calc(var(--u) * 2); align-items: start; }
 .ocard .popup-close { grid-column: 1 / -1; }
-.ocard .art { width: calc(var(--u) * 24); aspect-ratio: 3 / 4; flex: none; border: calc(var(--u) * 0.35) solid #d9b048; border-radius: calc(var(--u) * 0.6); overflow: hidden; background: #3a2c1c; }
+.ocard .art { width: calc(var(--u) * 19); aspect-ratio: 3 / 4; flex: none; border: calc(var(--u) * 0.35) solid #d9b048; border-radius: calc(var(--u) * 0.6); overflow: hidden; background: #3a2c1c; }
 .ocard .art > * { width: 100%; height: 100%; object-fit: cover; display: block; }
 .bars { display: grid; grid-template-columns: 3.5em minmax(8em, 1fr) 2.2em; gap: 0.35em 0.6em; align-items: center; }
 .bar { height: 0.55em; background: #120f0b; border-radius: 0.3em; overflow: hidden; }
@@ -155,3 +155,16 @@ html, body { margin: 0; height: 100%; background: #0e0b08; color: #f1e4c8; overf
 .side .lord .face { width: calc(var(--u) * 5.4); height: calc(var(--u) * 5.4); }
 .side p { margin: 0; }
 .side > .cmd { margin-top: auto; }
+
+/* ---------- 장수 카드: 설명·특기·보물 ---------- */
+.card-title { display: flex; align-items: baseline; gap: 0.6em; }
+.ocard .desc { margin: 0.2em 0 0.4em; font-family: "Noto Serif KR", "Batang", serif; color: #e8d8b0; line-height: 1.5; }
+.ocard .muted { margin: 0; }
+.tags { display: flex; flex-direction: column; gap: 0.35em; margin-top: 0.5em; }
+.tag { display: flex; flex-direction: column; padding: 0.35em 0.6em; border-radius: 0.4em; background: #33281c; border-left: 0.25em solid #d9b048; }
+.tag.item { border-left-color: #c0503a; }
+.tag b { color: #f3d98f; }
+.tag span { color: #c9b994; font-size: 0.85em; }
+.ocard { max-width: min(62em, calc(var(--gw) * 0.92)); }
+.ocard .bars { gap: 0.2em 0.6em; }
+.ocard .popup-close { min-height: 2.2em; }
