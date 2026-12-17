@@ -8,6 +8,7 @@ import { canFullscreen, toggleFullscreen } from "../fullscreen";
 import { getState, setState } from "../store";
 import { showOfficerList } from "../ui/officers";
 import { showPersonnel } from "../ui/personnel";
+import { showDomestic, showMove } from "../ui/domestic";
 import { showMilitary } from "../ui/military";
 import { showPlots } from "../ui/plots";
 import { closePopup, el } from "../ui/popup";
@@ -40,9 +41,9 @@ export class MapScene extends Phaser.Scene {
     this.add.rectangle(width / 2, TOP_BAR / 2, width, TOP_BAR, 0x1a140e);
     const flag = this.add.rectangle(24, TOP_BAR / 2, 22, 22, LORDS[s.player].color).setOrigin(0, 0.5);
     flag.setStrokeStyle(2, 0xf3d98f);
-    this.add.text(56, TOP_BAR / 2, `${LORDS[s.player].name} 군`, { fontFamily: FONT, fontSize: "26px", color: "#f3d98f" }).setOrigin(0, 0.5);
-    this.dateText = this.add.text(220, TOP_BAR / 2, "", { fontFamily: FONT, fontSize: "26px", color: "#f1e4c8" }).setOrigin(0, 0.5);
-    this.top = this.add.text(420, TOP_BAR / 2, "", { fontFamily: FONT_PLAIN, fontSize: "20px", color: "#c9b994" }).setOrigin(0, 0.5);
+    this.add.text(56, TOP_BAR / 2, `${LORDS[s.player].name} 군`, { fontFamily: FONT, fontSize: "30px", color: "#f3d98f" }).setOrigin(0, 0.5);
+    this.dateText = this.add.text(190, TOP_BAR / 2, "", { fontFamily: FONT, fontSize: "30px", color: "#f1e4c8" }).setOrigin(0, 0.5);
+    this.top = this.add.text(420, TOP_BAR / 2, "", { fontFamily: FONT_PLAIN, fontSize: "24px", color: "#e0d0b0" }).setOrigin(0, 0.5);
     makeButton(this, width - 110, TOP_BAR / 2, 190, 42, "다음 달 ▶", () => this.nextMonth(), 24);
     if (canFullscreen()) makeButton(this, width - 240, TOP_BAR / 2, 52, 42, "⛶", () => void toggleFullscreen(), 26);
 
@@ -59,7 +60,7 @@ export class MapScene extends Phaser.Scene {
     const d = dateOf(s.turn);
     this.dateText.setText(`${d.text} · ${d.season}`);
     const t = lordTotals(s, s.player);
-    this.top.setText(`도시 ${t.cities}  ·  장수 ${t.officers}  ·  금 ${t.gold}  ·  식량 ${t.food}  ·  병력 ${t.troops}`);
+    this.top.setText(`도시 ${t.cities} · 장수 ${t.officers} · 금 ${t.gold} · 식량 ${t.food} · 병력 ${t.troops}`);
     paintCities(this.views, c => s.cities[c].owner);
     for (const [id, v] of this.views) v.ring.setVisible(id === this.selected);
   }
@@ -86,7 +87,7 @@ export class MapScene extends Phaser.Scene {
     const sheet = el("div", "sheet");
     const ownerName = c.owner ? `${LORDS[c.owner].name} 군` : "주인 없는 땅";
     const gov = c.governor;
-    sheet.append(gov ? faceEl(gov, c.owner ? hex(LORDS[c.owner].color) : "#b8a888") : el("span", "face"));
+    sheet.append(gov ? faceEl(gov, c.owner ? hex(LORDS[c.owner].color) : "#b8a888", true) : el("span", "face"));
     const info = el("div", "col");
     const h = el("h3");
     if (c.owner) { const f = el("span", "flag"); f.style.setProperty("--lord", hex(LORDS[c.owner].color)); h.append(f); }
@@ -115,6 +116,8 @@ export class MapScene extends Phaser.Scene {
         if (name === "인사") showPersonnel(id, after);
         else if (name === "계략") showPlots(id, after);
         else if (name === "군사") showMilitary(id, after, setup => this.scene.start("war", { setup }));
+        else if (name === "내정") showDomestic(id, after);
+        else if (name === "이동") showMove(id, after);
         else toast(`「${name}」 명령은 다음 단계에서 만든다`);
       });
       cmds.append(b);

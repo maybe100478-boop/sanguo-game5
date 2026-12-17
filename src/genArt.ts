@@ -4,7 +4,7 @@ import { OFFICERS } from "./data/officers";
 import { makeRandom } from "./rules/random";
 
 export const GEN_SIZE = { w: 654, h: 872 };
-export const GEN_FACE = { x: 0.5, y: 0.3, size: 0.42 };
+export const GEN_FACE = { x: 0.5, y: 0.31, size: 0.34 }; // 얼굴만 (작은 둥근 초상용)
 
 const SKINS = ["#f0c9a0", "#e3b088", "#d39a70", "#c8875e", "#b97a52"];
 const HAIR = ["#1a1410", "#2a1d14", "#3a2a1c", "#4a4038"];

@@ -6,6 +6,6 @@ export const FONT = '"Noto Serif KR", "Nanum Myeongjo", "Batang", serif';
 export const FONT_PLAIN = '"Noto Sans KR", "Malgun Gothic", sans-serif';
 
 /** 지도는 위 막대 아래부터 아래 판 위까지만 쓴다 (아래 판이 도시를 가리지 않게) */
-export const MAP_AREA = { top: 70, bottom: 466 };
+export const MAP_AREA = { top: 72, bottom: 420 };
 /** 데이터의 y(원래 56~700 기준)를 지도 칸 안으로 줄인다 */
 export const mapY = (y: number) => MAP_AREA.top + ((y - 56) / (700 - 56)) * (MAP_AREA.bottom - MAP_AREA.top);

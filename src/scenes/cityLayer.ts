@@ -16,7 +16,7 @@ export function makeCities(scene: Phaser.Scene, onPick: (c: CityId) => void): Ma
     scene.tweens.add({ targets: ring, scale: 1.25, alpha: 0.3, duration: 700, yoyo: true, repeat: -1 });
     const g = scene.add.graphics({ x: c.x, y: c.y }).setDepth(5);
     const label = scene.add.text(c.x, c.y + 22, c.name, {
-      fontFamily: FONT, fontSize: "22px", color: "#2a1a0e", stroke: "#f4ecd8", strokeThickness: 5
+      fontFamily: FONT, fontSize: "28px", color: "#2a1a0e", stroke: "#f4ecd8", strokeThickness: 6
     }).setOrigin(0.5, 0).setDepth(6);
     const zone = scene.add.zone(c.x, c.y + 8, 80, 70);
     onTap(zone, () => onPick(id));

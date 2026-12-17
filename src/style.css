@@ -12,7 +12,7 @@ html, body { margin: 0; height: 100%; background: #0e0b08; color: #f1e4c8; overf
 .card {
   position: relative; max-width: calc(var(--gw) * 0.9); max-height: calc(var(--gh) * 0.92); overflow-y: auto;
   display: flex; flex-direction: column; gap: calc(var(--u) * 1); padding: calc(var(--u) * 2);
-  font-size: calc(var(--u) * 1.6); background: #241b12; color: #f1e4c8;
+  font-size: calc(var(--u) * 2.05); background: #241b12; color: #f1e4c8;
   border: calc(var(--u) * 0.35) solid #b08a4a; border-radius: calc(var(--u) * 0.8); box-shadow: 0 1em 3em rgba(0,0,0,0.6);
 }
 .card h2 { margin: 0; color: #f3d98f; font-family: "Noto Serif KR", "Batang", serif; font-size: 1.6em; }
@@ -22,7 +22,7 @@ html, body { margin: 0; height: 100%; background: #0e0b08; color: #f1e4c8; overf
 .sheet {
   position: fixed; left: 50%; transform: translateX(-50%); bottom: calc((100dvh - var(--gh)) / 2 + var(--u) * 1);
   width: calc(var(--gw) * 0.97); display: flex; gap: calc(var(--u) * 1.4); align-items: stretch;
-  padding: calc(var(--u) * 1.2); font-size: calc(var(--u) * 1.35); line-height: 1.5;
+  padding: calc(var(--u) * 1.1); font-size: calc(var(--u) * 1.8); line-height: 1.4;
   background: linear-gradient(#2a2016f2, #1c150ef2); border: calc(var(--u) * 0.25) solid #8a6a3a; border-radius: calc(var(--u) * 0.8);
   animation: rise 0.22s ease-out;
 }
@@ -30,9 +30,9 @@ html, body { margin: 0; height: 100%; background: #0e0b08; color: #f1e4c8; overf
 @media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
 .sheet h3 { margin: 0; font-family: "Noto Serif KR", "Batang", serif; color: #f3d98f; font-size: 1.5em; }
 .sheet .muted { color: #b8a684; }
-.face { flex: none; width: calc(var(--u) * 9); height: calc(var(--u) * 9); border-radius: 50%; background: #3a2c1c; overflow: hidden; }
+.face { flex: none; width: calc(var(--u) * 10); height: calc(var(--u) * 10); border-radius: 50%; background: #3a2c1c; overflow: hidden; }
 .face canvas { width: 100%; height: 100%; display: block; }
-.grid { display: grid; grid-template-columns: repeat(4, auto); gap: 0.15em 1.1em; align-content: start; font-variant-numeric: tabular-nums; }
+.grid { display: grid; grid-template-columns: repeat(4, auto); gap: 0.05em 0.9em; align-content: start; font-variant-numeric: tabular-nums; }
 .grid span { color: #b8a684; }
 .grid b { font-weight: 600; }
 .col { display: flex; flex-direction: column; gap: 0.4em; min-width: 0; }
@@ -70,7 +70,7 @@ html, body { margin: 0; height: 100%; background: #0e0b08; color: #f1e4c8; overf
 .bar i { display: block; height: 100%; background: linear-gradient(90deg, #8a6a2a, #f3d98f); }
 .toast {
   position: fixed; left: 50%; top: calc((100dvh - var(--gh)) / 2 + var(--u) * 6); transform: translateX(-50%);
-  padding: 0.5em 1.2em; font-size: calc(var(--u) * 1.5); background: #1b1712ee; border: 0.1em solid #b08a4a; border-radius: 0.4em;
+  padding: 0.5em 1.2em; font-size: calc(var(--u) * 2); background: #1b1712ee; border: 0.1em solid #b08a4a; border-radius: 0.4em;
 }
 
 /* ---------- 명령 창 ---------- */
@@ -98,3 +98,8 @@ html, body { margin: 0; height: 100%; background: #0e0b08; color: #f1e4c8; overf
 .btn.tac.on { background: #8a5a1a; border-color: #f3d98f; }
 .troops-row { display: flex; align-items: center; gap: 0.8em; }
 .troops-row input { flex: 1; accent-color: #d9b048; }
+
+/* 누르면 장수 카드가 열리는 얼굴 */
+.face.click { cursor: pointer; box-shadow: 0 0 0 0.15em #f3d98f55; }
+.face.click:hover { box-shadow: 0 0 0 0.2em #f3d98f; }
+.grid b { font-size: 1.05em; }

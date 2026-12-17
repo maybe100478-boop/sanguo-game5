@@ -56,7 +56,7 @@ export class WarScene extends Phaser.Scene {
     for (let y = 160; y < 570; y += 30) this.add.rectangle(1124, y, 14, 18, 0x6a5a40);
     this.add.rectangle(width / 2, 40, width, 80, 0x1a140e, 0.92);
     this.add.text(width / 2, 26, `${CITIES[this.setup.city].name} 공략전`, { fontFamily: FONT, fontSize: "32px", color: "#f3d98f" }).setOrigin(0.5);
-    this.dayText = this.add.text(width / 2, 60, "", { fontFamily: FONT_PLAIN, fontSize: "20px", color: "#c9b994" }).setOrigin(0.5);
+    this.dayText = this.add.text(width / 2, 62, "", { fontFamily: FONT_PLAIN, fontSize: "24px", color: "#e0d0b0" }).setOrigin(0.5);
     this.add.text(COL.atk, 26, `${atkLord.name} 군 (공격)`, { fontFamily: FONT, fontSize: "26px", color: hex(atkLord.color) === "#3f8a4f" ? "#9fd3a8" : "#f1e4c8" }).setOrigin(0.5);
     this.add.text(COL.def, 26, defLord ? `${defLord.name} 군 (수비)` : "수비대", { fontFamily: FONT, fontSize: "26px", color: "#f1e4c8" }).setOrigin(0.5);
 
@@ -66,7 +66,7 @@ export class WarScene extends Phaser.Scene {
       this.cards.set(u.key, this.makeCard(u, side, slots[side]++));
     }
     this.add.rectangle(20, 600, width - 300, 110, 0x120f0b, 0.85).setOrigin(0, 0).setStrokeStyle(2, 0x4a3b28);
-    this.log = this.add.text(36, 610, "", { fontFamily: FONT_PLAIN, fontSize: "20px", color: "#e8dcc0", lineSpacing: 4 });
+    this.log = this.add.text(36, 608, "", { fontFamily: FONT_PLAIN, fontSize: "25px", color: "#e8dcc0", lineSpacing: 6 });
     const speedBtn = makeButton(this, width - 200, 625, 120, 48, "x1", () => { this.speed = this.speed === 1 ? 3 : 1; speedBtn.label.setText(`x${this.speed}`); }, 24);
     makeButton(this, width - 140, 685, 240, 48, "건너뛰기 ▶▶", () => this.skip(), 24);
     this.events.once("shutdown", () => closePopup());
@@ -86,10 +86,10 @@ export class WarScene extends Phaser.Scene {
       if (this.textures.exists(key)) put();
       else void loadArt(u.officer).then(src => { if (!this.textures.exists(key)) this.textures.addCanvas(key, facePortrait(u.officer!, src, 128, hex(color))); put(); });
     }
-    box.add(this.add.text(faceX + 44, -26, `${unitName(u)} · ${TACTICS[u.tactic].name}`, { fontFamily: FONT, fontSize: "22px", color: "#f3d98f" }));
+    box.add(this.add.text(faceX + 44, -26, `${unitName(u)} · ${TACTICS[u.tactic].name}`, { fontFamily: FONT, fontSize: "26px", color: "#f3d98f" }));
     box.add(this.add.rectangle(faceX + 44, 14, 230, 14, 0x3a1a10).setOrigin(0, 0.5));
     const bar = this.add.rectangle(faceX + 44, 14, 230, 14, 0x6ac26a).setOrigin(0, 0.5);
-    const num = this.add.text(faceX + 284, 14, String(u.start), { fontFamily: FONT_PLAIN, fontSize: "18px", color: "#ffffff" }).setOrigin(0, 0.5);
+    const num = this.add.text(faceX + 284, 14, String(u.start), { fontFamily: FONT_PLAIN, fontSize: "22px", color: "#ffffff" }).setOrigin(0, 0.5);
     box.add([bar, num]);
     return { unit: { ...u, troops: u.start, out: false }, box, bar, num, slot };
   }
